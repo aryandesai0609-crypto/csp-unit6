@@ -447,3 +447,43 @@ DISPLAY(sum)`,note:"Shows 7, the right sum, but only because numList[1] is 0. Ch
 {type:"check",q:"Which TWO are benefits of well-named variables? (pick the pair)",opts:["Easier for people to read; easier to change later","Runs faster; uses less memory","Easier to read; runs faster","Uses less memory; easier to change later"],a:0,e:"Names help humans. The computer doesn't care what a variable is called."}
 ]}
 );
+
+LESSONS.push(
+{id:"outerr",n:16,title:"Output Format & Errors",tag:"Test favorite · 2 answers that look the same",topic:"output",
+big:"Test questions love two answers with the SAME values: one on a single line, one line after line. Or undefined vs NaN vs an error. Know exactly what App Lab shows.",
+blocks:[
+{type:"rules",items:[
+"Every <code>console.log</code> call prints on its <b>own line</b>. A console.log inside a loop that runs 3 times = 3 lines.",
+"To get everything on ONE line, build a string first (<code>s = s + x + \" \"</code>) and console.log it ONCE after the loop. Look for a trailing space or comma.",
+"<code>setText</code> REPLACES what's on screen. setText inside a loop shows only the LAST value. To show all of them, add on: <code>text = text + x + \"\\n\"</code>, then setText once.",
+"<code>\"\\n\"</code> = a new line inside one string. <code>\" \"</code> or <code>\", \"</code> keep it on one line.",
+"<code>\"Total: \" + list</code> shows <code>Total: 1,2,3</code> (commas, no spaces). <code>console.log(list)</code> shows the list itself."]},
+{type:"compare",left:{title:"Line after line",code:`var nums = [4, 8, 15];
+for (var i = 0; i < nums.length; i++) {
+  console.log(nums[i]);
+}`},right:{title:"All on one line",code:`var nums = [4, 8, 15];
+var s = "";
+for (var i = 0; i < nums.length; i++) {
+  s = s + nums[i] + " ";
+}
+console.log(s);`}},
+{type:"table",head:["Left prints","Right prints"],rows:[["<code style='white-space:pre'>4\n8\n15</code>","<code>4 8 15 </code> (one line, with a space at the end)"]]},
+{type:"table",head:["Situation","What App Lab does"],rows:[
+["<code>list[list.length]</code> or any index that doesn't exist","<b>undefined</b>. No error, the program keeps running"],
+["<code>undefined + 5</code>, or a sum loop with <code>i &lt;= list.length</code>","<b>NaN</b> (Not a Number). No error"],
+["A misspelled variable or function (<code>totl</code>, <code>consol.log</code>)","<b>ERROR</b>: \"totl is not defined\". The program STOPS, but lines that already ran stay printed"],
+["<code>getText(\"age\") + 1</code> when the box has 5","<b>\"51\"</b>: getText gives a string. Use getNumber"],
+["setText / onEvent with an ID that doesn't exist","A <b>warning</b> in the console; the code keeps running"],
+["A variable made with var inside one onEvent, used in another","<b>ERROR</b>: it's local to the first function. Make it global (outside every function)"],
+["while loop whose condition never becomes false","<b>Infinite loop</b>: the app freezes, and nothing after the loop runs"]]},
+{type:"warn",html:"undefined vs NaN: <b>undefined</b> = you READ something that isn't there. <b>NaN</b> = you did MATH with something that isn't a number (often an undefined)."},
+{type:"trace",title:"Watch the NaN appear",code:`var a = [2, 4, 6];
+var sum = 0;
+for (var i = 0; i <= a.length; i++) {
+  sum = sum + a[i];
+}
+console.log(sum);`,vars:["i","a[i]","sum"],notes:{2:"<= means i reaches 3, but a[3] doesn't exist",3:"When i = 3: 12 + undefined = NaN"}},
+{type:"check",q:"var s = \"\"; for (var i = 1; i <= 3; i++) { s = s + i + \",\"; } console.log(s);",opts:["1,2,3,","1,2,3","1, 2, and 3 each on its own line","123"],a:0,e:"One console.log after the loop = one line. A comma is added after EVERY number, including the last one."},
+{type:"check",q:"for (var i = 0; i < 3; i++) { setText(\"out\", i); }   What does out show?",opts:["2","0 1 2","3","012"],a:0,e:"setText replaces the text each pass, so only the last value (2) is left."}
+]}
+);

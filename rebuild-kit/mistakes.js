@@ -392,3 +392,48 @@ why:"The two right answers often look DIFFERENT, like a nested loop and one long
 rule:"Treat a Select Two question like 4 true/false questions.",
 qfind:{multi:1,t:["aprobot","apalgo","aptrace","apdata"]}}
 );
+
+MISTAKES.push(
+{id:"lineformat",cat:"Output & Errors",title:"Same line vs line after line",
+think:"\"It prints 1 2 3 either way.\"",lang:"js",code:`var s = "";
+for (var i = 1; i <= 3; i++) {
+  s = s + i + " ";
+}
+console.log(s);`,
+wrong:"1 / 2 / 3 on separate lines",right:"1 2 3  (one line, trailing space)",
+why:"console.log runs ONCE, after the loop, so everything is on one line. Put console.log inside the loop and you get 3 lines instead.",
+rule:"Count how many times console.log RUNS. That's how many lines you get.",
+qfind:{t:["output"],re:"console\\.log"}},
+{id:"settextover",cat:"Output & Errors",title:"setText in a loop only keeps the last value",
+think:"\"setText inside the loop shows every item.\"",lang:"js",code:`var pets = ["cat", "dog", "fish"];
+for (var i = 0; i < pets.length; i++) {
+  setText("out", pets[i]);
+}`,
+wrong:"cat dog fish",right:"fish",
+why:"Each setText REPLACES the text, so after the loop only the last value is left on screen.",
+rule:"To show everything, build a string (text = text + x + \"\\n\") and setText once.",
+qfind:{t:["output","applab","errors"],re:"setText"}},
+{id:"undefnan",cat:"Output & Errors",title:"undefined vs NaN vs an error",
+think:"\"A bad index crashes the program.\"",lang:"js",code:`var a = [3, 6, 9];
+var sum = 0;
+for (var i = 0; i <= a.length; i++) {
+  sum = sum + a[i];
+}
+console.log(sum);`,
+wrong:"an error",right:"NaN",
+why:"a[3] is undefined (App Lab doesn't crash on a bad index). 18 + undefined = NaN.",
+rule:"Reading a missing index → undefined. Doing math with undefined → NaN. A misspelled name → ERROR, and the program stops.",
+qfind:{t:["errors","output","bugs"],re:"NaN|undefined"}},
+{id:"localvar",cat:"Output & Errors",title:"Variables made inside onEvent are local",
+think:"\"I made count in the first button, so the second button can use it.\"",lang:"js",code:`onEvent("start", "click", function() {
+  var count = 0;
+});
+onEvent("add", "click", function() {
+  count = count + 1;
+  console.log(count);
+});`,
+wrong:"1",right:"an error: count is not defined",
+why:"count only exists inside the first function. Declare it at the top of the program (global) so every event can use it.",
+rule:"Anything that has to last between clicks (an index, score, or list) goes OUTSIDE every function.",
+qfind:{t:["errors","applab","bugs"],re:"onEvent"}}
+);

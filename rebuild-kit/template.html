@@ -232,6 +232,10 @@ label.chk{display:inline-flex;gap:6px;align-items:center;background:var(--panel2
 .sbgrid input{width:70px;padding:6px}
 .sbgrid select{padding:6px}
 .apdemo .out{min-height:40px}
+.opt .ot{white-space:pre-wrap}
+.opt .ot.con,code.con{display:inline-block;background:#05070f;color:#e7e9f5;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-family:Consolas,monospace;white-space:pre;line-height:1.45;min-width:60px}
+#v-apx .paper .opt .ot.con{background:#f3f3f3;color:#111;border-color:#ccc}
+.conlabel{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 @media(max-width:850px){.learn-wrap{grid-template-columns:1fr}.side{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:4px}.trace,.cmp,.mres{grid-template-columns:1fr}}
 @media(max-width:700px){header{padding:8px}main{padding:12px}.topicbar .nm{width:120px}}
 </style>
@@ -245,7 +249,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;background:var(--panel2
 <button data-v="common">Common Mistakes</button>
 <button data-v="vocab">Vocab</button>
 <button data-v="cards">Flashcards</button>
-<button data-v="apx">AP-Style Test</button>
+<button data-v="apx">Test Sim</button>
 <button data-v="practice">Practice</button>
 <button data-v="mistakes">My Mistakes <span class="badge" id="mbadge">0</span></button>
 <button data-v="sandbox">Code Sandbox</button>
@@ -260,12 +264,13 @@ label.chk{display:inline-flex;gap:6px;align-items:center;background:var(--panel2
 <div class="facts">
 <div><b>How it's given</b>Canvas + LockDown Browser. Bring your school Chromebook fully charged.</div>
 <div id="dueCard"><b>Due tonight 11:45 PM</b>Unit 6 AP Review (37 pts): do the AP review, self-score it, upload the PDF, and put your score in the comments.</div>
-<div><b>What AP questions look like</b>Robot grids, block code, flowcharts, "select two", I/II/III, step lists in plain English, and "is this test case enough?"</div>
+<div><b>What the test looks like</b>Mostly Code Studio App Lab code with 2 answers that look almost the same: output format (same line vs line by line), errors (undefined vs NaN vs crash), lists, loops, traversals, apps, plus some AP pseudocode.</div>
 </div>
 <div class="row" style="margin-top:14px">
-<button class="btn" onclick="apxQuick('ap25')">AP-Style Test (25 Q, 40 min)</button>
-<button class="btn sec" onclick="apxQuick('lock')">LockDown style (20 Q, no going back)</button>
-<button class="btn sec" onclick="startTopicSet(['aprobot','apalgo','aptrace','apdata'],20,'AP-style practice (with hints)')">AP-style practice with hints</button>
+<button class="btn" onclick="apxQuick('ap25')">Unit 6 Test Sim (25 Q, 40 min)</button>
+<button class="btn sec" onclick="apxQuick('lock')">LockDown style (no going back)</button>
+<button class="btn sec" onclick="startTopicSet(['output','errors'],20,'Output format + errors (with hints)')">Output format + errors drill</button>
+<button class="btn sec" onclick="apxQuick('aponly')">AP-style only</button>
 <button class="btn sec" onclick="openRef()">AP Reference Sheet</button>
 </div>
 </div>
@@ -283,7 +288,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;background:var(--panel2
 <button class="btn sec" onclick="quick('unseen')">Questions I haven't seen</button>
 <button class="btn bad" onclick="startMistakes()">Drill my mistakes</button>
 </div>
-<p class="muted" style="margin-bottom:0">Tonight's plan: Learn lessons 12-15 (the AP ones) → one <b>AP-Style Test</b> → read every miss → <b>Common Mistakes</b> (AP traps) → drill <b>My Mistakes</b> to 0 → one more AP-Style Test in LockDown style. Shortcuts in practice: keys 1–4 pick an answer, Enter checks.</p>
+<p class="muted" style="margin-bottom:0">Tonight's plan: Learn lesson 16 (output and errors) → one <b>Test Sim</b> → read every miss → <b>Output format + errors drill</b> → drill <b>My Mistakes</b> to 0 → one more Test Sim in LockDown style. Skim the AP lessons (12-15) if you have time. Shortcuts in practice: keys 1–4 pick an answer, Enter checks.</p>
 </div>
 <div class="card"><h3 style="margin-top:0">Accuracy by topic</h3><div id="topicStats"></div></div>
 <div class="card"><h3 style="margin-top:0">Where these questions come from</h3>
@@ -333,13 +338,13 @@ label.chk{display:inline-flex;gap:6px;align-items:center;background:var(--panel2
 <!-- AP-STYLE TEST -->
 <section class="view" id="v-apx">
 <div class="card" id="apxSetup">
-<h2>AP-Style Test</h2>
-<p class="muted">Built like the AP CSP exam and the Unit 6 AP Review: same question formats (robot grids, block code, flowcharts, select two, I/II/III), a real timer, and the AP Reference Sheet. Nothing is graded until you submit. Every miss goes into My Mistakes.</p>
+<h2>Unit 6 Test Simulation</h2>
+<p class="muted">Built like the real test: mostly Code Studio App Lab code (lists, loops, traversals, output format, errors, apps) with hard choices, plus some AP pseudocode (tracing, algorithms, data, and at most 1 robot question). There's a real timer and the AP Reference Sheet. Nothing is graded until you submit, and every miss goes into My Mistakes.</p>
 <div class="row">
 <label>Questions: <select id="xCount"><option>15</option><option>20</option><option selected>25</option><option>37</option><option>50</option></select></label>
 <label>Time: <select id="xTime"><option value="1.6" selected>AP pace (1.6 min/question)</option><option value="1.2">Fast (1.2 min/question)</option><option value="2.2">Relaxed (2.2 min/question)</option><option value="0">No timer</option></select></label>
 <label>Style: <select id="xMode"><option value="ap">AP digital: go back + flag for review</option><option value="lock">LockDown/Canvas: one at a time, no going back</option></select></label>
-<label>Questions from: <select id="xPool"><option value="ap">AP-style only (new)</option><option value="mix">AP-style + Unit 6 App Lab mix</option><option value="miss">Only AP-style ones I've missed</option></select></label>
+<label>Questions from: <select id="xPool"><option value="sim" selected>Unit 6 Test Sim: mostly Code Studio App Lab + some AP pseudocode</option><option value="cs">Code Studio App Lab only</option><option value="ap">AP-style only</option><option value="miss">Only ones I've missed</option></select></label>
 </div>
 <div class="row" style="margin-top:12px"><button class="btn" onclick="apxStart()">Start test</button><button class="btn sec" onclick="openRef()">Reference Sheet</button><span class="muted" id="xInfo"></span></div>
 <div id="xHist" class="muted" style="margin-top:10px;font-size:14px"></div>
@@ -398,7 +403,7 @@ __APL__
 const QDATA = __QDATA__;
 const LESSONS = __LESSONS__;
 const MISTAKES = __MISTAKES__;
-const TOPICS = {lists:"Lists (App Lab)",aplists:"AP Pseudocode Lists",while:"While Loops",for:"For Loops",repeat:"REPEAT & AP Loops",trav:"Traversals",pattern:"Filter / Map / Reduce",bugs:"Debugging & Off-by-One",random:"Random & Simulation",applab:"App Lab Apps & Data",concept:"Concepts & Vocab",mixed:"Boss Mix (Hardest)",aprobot:"AP: Robot Grid",apalgo:"AP: Algorithms & Flowcharts",aptrace:"AP: Code Tracing (Blocks)",apdata:"AP: Data, Simulations & Testing"};
+const TOPICS = {lists:"Lists (App Lab)",aplists:"AP Pseudocode Lists",while:"While Loops",for:"For Loops",repeat:"REPEAT & AP Loops",trav:"Traversals",pattern:"Filter / Map / Reduce",bugs:"Debugging & Off-by-One",random:"Random & Simulation",applab:"App Lab Apps & Data",concept:"Concepts & Vocab",mixed:"Boss Mix (Hardest)",output:"Output & Display Format",errors:"Errors & What Happens",aprobot:"AP: Robot Grid",apalgo:"AP: Algorithms & Flowcharts",aptrace:"AP: Code Tracing (Blocks)",apdata:"AP: Data, Simulations & Testing"};
 const APT=["aprobot","apalgo","aptrace","apdata"];
 QDATA.forEach((q,i)=>q.id="q"+i);
 
@@ -474,7 +479,7 @@ function buildTopicChecks(){let h="";for(const t in TOPICS){const n=QDATA.filter
   h+=`<div style="margin-top:6px"><button class="btn sec" style="padding:4px 10px;font-size:13px" onclick="document.querySelectorAll('.tchk').forEach(c=>c.checked=true);poolInfo()">All</button> <button class="btn sec" style="padding:4px 10px;font-size:13px" onclick="document.querySelectorAll('.tchk').forEach(c=>c.checked=false);poolInfo()">None</button></div>`;
   document.getElementById("topicChecks").innerHTML=h;document.querySelectorAll(".tchk,#pDiff,#pType").forEach(e=>e.onchange=poolInfo);poolInfo();}
 function currentPool(){const ts=[...document.querySelectorAll(".tchk:checked")].map(c=>c.value);const d=+document.getElementById("pDiff").value;const typed=document.getElementById("pType").checked;
-  return QDATA.filter(q=>ts.includes(q.t)&&q.d>=d&&(!typed||(q.out&&!q.multi)));}
+  return QDATA.filter(q=>ts.includes(q.t)&&q.d>=d&&(!typed||(q.out&&!q.multi&&q.t!=="output"&&!q.screen)));}
 function poolInfo(){document.getElementById("poolInfo").textContent=currentPool().length+" questions match";}
 function startCustom(){const pool=currentPool();if(!pool.length){alert("No questions match those settings.");return;}
   const n=+document.getElementById("pCount").value;start(shuffle(pool).slice(0,n),{exam:document.getElementById("pExam").checked,typed:document.getElementById("pType").checked,title:"Custom practice"});}
@@ -485,7 +490,7 @@ function quick(kind){
   if(kind==="unseen"){const u=QDATA.filter(q=>!S.stats[q.id]);if(!u.length){alert("You've seen every question!");return;}start(shuffle(u).slice(0,20),{title:"Unseen questions"});}
   if(kind==="exam"){// weighted like the unit test: lots of tracing
     const pick=(t,n)=>shuffle(QDATA.filter(q=>q.t===t)).slice(0,n);
-    const set=[...pick("lists",5),...pick("aplists",5),...pick("while",4),...pick("for",4),...pick("repeat",3),...pick("trav",6),...pick("pattern",1),...pick("bugs",3),...pick("random",2),...pick("applab",2),...pick("concept",3),...pick("mixed",2),...pick("aprobot",3),...pick("apalgo",3),...pick("aptrace",4),...pick("apdata",3)];
+    const set=[...pick("lists",4),...pick("aplists",3),...pick("while",3),...pick("for",3),...pick("repeat",2),...pick("trav",5),...pick("pattern",2),...pick("bugs",3),...pick("random",1),...pick("applab",3),...pick("concept",1),...pick("mixed",1),...pick("aprobot",1),...pick("apalgo",1),...pick("aptrace",2),...pick("apdata",1),...pick("output",2),...pick("errors",2)];
     start(shuffle(set),{exam:true,title:"Exam Simulation",isExam:true});}
 }
 function startMistakes(){const ids=Object.keys(S.mistakes);if(!ids.length){alert("No mistakes in the bank. Nice! Go practice more to find weak spots.");return;}
@@ -497,7 +502,7 @@ function start(list,opt){
 function stars(d){return "★".repeat(d)+"☆".repeat(3-d);}
 function renderQ(){
   const r=document.getElementById("pRun");const q=PS.list[PS.i];
-  const typed=PS.opt.typed&&q.out&&!q.multi;
+  const typed=PS.opt.typed&&q.out&&!q.multi&&q.t!=="output"&&!q.screen;
   PS.order=q.fixed?q.o.map((_,k)=>k):shuffle(q.o.map((_,k)=>k));PS.sel=[];PS.checked=false;
   let h=`<div class="qhead"><span>${PS.opt.title} · Question ${PS.i+1} of ${PS.list.length}${PS.opt.drill?` · streak ${S.mistakes[q.id]?S.mistakes[q.id].streak:0}/2`:""}</span><span>${TOPICS[q.t]}${q.ap?'<span class="apflag">AP STYLE</span>':""} · <span class="stars">${stars(q.d)}</span></span></div>
   <div class="progress"><div style="width:${100*PS.i/PS.list.length}%"></div></div>${qBody(q)}`;
@@ -845,7 +850,8 @@ function qBody(q){
   h+=`<div class="qprompt">${prompt}</div>`;
   if(q.grid)h+=`<div class="fig">${drawGrid(q.grid)}</div>`;
   if(q.fig)h+=`<div class="fig">${q.fig}</div>`;
-  if(q.out&&!q.q&&!ap)h+=`<div class="muted" style="font-size:13px">Values printed by separate console.log calls are shown separated by spaces.</div>`;
+  if(q.sp&&!ap)h+=`<div class="muted" style="font-size:13px">Values from separate console.log calls are shown separated by spaces here.</div>`;
+  if(q.lines&&!ap)h+=`<div class="muted" style="font-size:13px">Answers show the console exactly: each console.log prints on its own line.</div>`;
   if(q.c)h+=codeBlock(q.c,ap,q.blk);
   return h;
 }
@@ -854,6 +860,7 @@ function optsHTML(q,order,fn,sel){
   order.forEach((k,pos)=>{const o=q.o[k];const L="ABCDEFG"[pos];let body;
     if(q.og)body=`<span class="ogrid">${drawGrid(Object.assign({},q.grid,{goal:null,path:null}),{bot:q.og[k],small:1,nogoal:1})}</span>`;
     else if(q.codeOpts)body=`<pre>${hl(o,ap)}</pre>`;
+    else if(q.lines||q.screen||/\n/.test(o))body=`<span class="ot con">${esc(o)}</span>`;
     else body=`<span class="ot">${/<[a-z][^>]*>/i.test(o)?o:esc(o)}</span>`;
     h+=`<button class="opt ${sel.includes(k)?"sel":""}" data-k="${k}" onclick="${fn}(${k})"><span class="L">${L}</span>${body}</button>`;});
   return h+`</div>`;
@@ -861,6 +868,7 @@ function optsHTML(q,order,fn,sel){
 function ansHTML(q,k){
   if(q.og)return `<span class="ogrid" style="background:#fff;display:inline-block;padding:3px;border-radius:6px;vertical-align:middle">${drawGrid(Object.assign({},q.grid,{goal:null,path:null}),{bot:q.og[k],small:1,nogoal:1})}</span>`;
   if(q.codeOpts)return `<pre class='code ${q.s==="ap"?"ap":"js"}'>${hl(q.o[k],q.s==="ap")}</pre>`;
+  if(q.lines||q.screen||/\n/.test(q.o[k]))return "<code class='con'>"+esc(q.o[k])+"</code>";
   return "<code>"+(/<[a-z][^>]*>/i.test(q.o[k])?q.o[k]:esc(q.o[k]))+"</code>";
 }
 function startTopicSet(ts,n,title){const pool=QDATA.filter(q=>ts.includes(q.t));if(!pool.length){alert("No questions yet.");return;}start(shuffle(pool).slice(0,n),{title});}
@@ -918,16 +926,26 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRef();});
 
 /* ---------- AP-style test engine ---------- */
 let X=null;S.apx=S.apx||[];
-function apxPool(kind){const ap=QDATA.filter(q=>APT.includes(q.t));
-  if(kind==="miss")return ap.filter(q=>S.mistakes[q.id]);
-  if(kind==="mix")return QDATA.filter(q=>APT.includes(q.t)||(q.d>=2&&!["mixed"].includes(q.t)));
-  return ap;}
-function apxBalanced(pool,n){// spread across AP topics like the review booklet
+const CST=["lists","while","for","repeat","trav","pattern","bugs","random","applab","concept","mixed","output","errors"];
+function apxPool(kind){
+  if(kind==="miss")return QDATA.filter(q=>S.mistakes[q.id]);
+  if(kind==="ap")return QDATA.filter(q=>APT.includes(q.t)||q.t==="aplists");
+  if(kind==="cs")return QDATA.filter(q=>CST.includes(q.t)&&q.d>=2);
+  return QDATA.filter(q=>q.d>=2||APT.includes(q.t));}
+function apxBalanced(pool,n,kind){
   const by={};pool.forEach(q=>{(by[q.t]=by[q.t]||[]).push(q);});Object.keys(by).forEach(k=>by[k]=shuffle(by[k]));
-  const out=[];const keys=Object.keys(by);let i=0;while(out.length<n&&keys.some(k=>by[k].length)){const k=keys[i%keys.length];if(by[k].length)out.push(by[k].pop());i++;}return shuffle(out);}
-function apxQuick(kind){show("apx");if(kind==="ap25"){xCount.value="25";xTime.value="1.6";xMode.value="ap";xPool.value="ap";}if(kind==="lock"){xCount.value="20";xTime.value="1.6";xMode.value="lock";xPool.value="ap";}apxStart();}
-function apxStart(){const kind=xPool.value;const pool=apxPool(kind);if(!pool.length){alert(kind==="miss"?"You haven't missed any AP-style questions yet.":"No AP questions found.");return;}
-  const n=Math.min(+xCount.value,pool.length);const list=kind==="mix"?shuffle(pool).slice(0,n):apxBalanced(pool,n);
+  const take=(t,k)=>{const out=[];while(k-->0&&by[t]&&by[t].length)out.push(by[t].pop());return out;};
+  let out=[];
+  if(kind==="sim"){// ~75% Code Studio App Lab, ~25% AP pseudocode, robot at most 1
+    const r=Math.round;out=[...take("aprobot",n>=15?1:0),...take("output",r(n*.15)),...take("errors",r(n*.15)),...take("aptrace",r(n*.08)),...take("aplists",r(n*.04)),...take("apalgo",r(n*.04)),...take("apdata",r(n*.04))];
+    const rest=shuffle(["lists","trav","pattern","for","while","bugs","applab","random","repeat","mixed","concept"].flatMap(t=>by[t]||[]));while(out.length<n&&rest.length)out.push(rest.pop());}
+  else{const cap={aprobot:Math.max(1,Math.round(n*.1))};const keys=Object.keys(by);let i=0,guard=0;
+    while(out.length<n&&guard++<5000){const k=keys[i++%keys.length];if(!by[k].length)continue;if(cap[k]!==undefined&&out.filter(q=>q.t===k).length>=cap[k])continue;out.push(by[k].pop());}
+    if(out.length<n){const rest=shuffle(Object.values(by).flat());while(out.length<n&&rest.length)out.push(rest.pop());}}
+  return shuffle(out.slice(0,n));}
+function apxQuick(kind){show("apx");if(kind==="ap25"){xCount.value="25";xTime.value="1.6";xMode.value="ap";xPool.value="sim";}if(kind==="lock"){xCount.value="25";xTime.value="1.6";xMode.value="lock";xPool.value="sim";}if(kind==="aponly"){xCount.value="20";xTime.value="1.6";xMode.value="ap";xPool.value="ap";}apxStart();}
+function apxStart(){const kind=xPool.value;const pool=apxPool(kind);if(!pool.length){alert(kind==="miss"?"You haven't missed any questions yet.":"No questions found.");return;}
+  const n=Math.min(+xCount.value,pool.length);const list=kind==="miss"?shuffle(pool).slice(0,n):apxBalanced(pool,n,kind);
   const per=+xTime.value;X={list,i:0,sel:list.map(()=>[]),flag:list.map(()=>false),locked:list.map(()=>false),order:list.map(q=>q.fixed?q.o.map((_,k)=>k):shuffle(q.o.map((_,k)=>k))),mode:xMode.value,t0:Date.now(),limit:per?Math.round(per*60*n):0,done:false};
   document.getElementById("apxSetup").style.display="none";document.getElementById("apxRun").style.display="block";
   clearInterval(window.__apxT);if(X.limit)window.__apxT=setInterval(apxTick,1000);apxRender();}
@@ -963,15 +981,15 @@ function apxResults(c,n,pct,secs){
   <div class="row" style="margin-top:12px"><button class="btn" onclick="apxRetakeMissed()">Retake only the ones I missed</button><button class="btn sec" onclick="apxNew()">New test</button><button class="btn bad" onclick="startMistakes()">Drill My Mistakes (${Object.keys(S.mistakes).length})</button></div></div>`;
   X.list.forEach((q,k)=>{const ok=apxOk(q,X.sel[k]);const ans=Array.isArray(q.a)?q.a:[q.a];
     h+=`<div class="card" id="xr${k}" style="scroll-margin-top:80px"><div class="qhead"><span><b>${k+1}.</b> ${TOPICS[q.t]}</span><span style="color:${ok?"var(--good)":"var(--bad)"};font-weight:700">${ok?"✅ Correct":X.sel[k].length?"❌ Incorrect":"⚪ Not answered"}</span></div>
-    <div class="paper" style="background:#fff;color:#111;border-radius:12px;padding:16px 20px">${qBody(q)}<div class="opts">${X.order[k].map((kk,pos)=>{const cls=ans.includes(kk)?"right":X.sel[k].includes(kk)?"wrong":"";return `<div class="opt ${cls}" style="cursor:default;background:${cls==="right"?"#e9f8f0":cls==="wrong"?"#fdeef0":"#fff"};color:#111;border-color:${cls==="right"?"#1a9b5a":cls==="wrong"?"#d0344c":"#ccc"}"><span class="L" style="color:#111">${"ABCDEFG"[pos]}</span>${q.og?ansHTML(q,kk):q.codeOpts?`<pre style="color:#111">${esc(q.o[kk])}</pre>`:`<span class="ot" style="color:#111">${/<[a-z][^>]*>/i.test(q.o[kk])?q.o[kk]:esc(q.o[kk])}</span>`}</div>`;}).join("")}</div></div>
+    <div class="paper" style="background:#fff;color:#111;border-radius:12px;padding:16px 20px">${qBody(q)}<div class="opts">${X.order[k].map((kk,pos)=>{const cls=ans.includes(kk)?"right":X.sel[k].includes(kk)?"wrong":"";return `<div class="opt ${cls}" style="cursor:default;background:${cls==="right"?"#e9f8f0":cls==="wrong"?"#fdeef0":"#fff"};color:#111;border-color:${cls==="right"?"#1a9b5a":cls==="wrong"?"#d0344c":"#ccc"}"><span class="L" style="color:#111">${"ABCDEFG"[pos]}</span>${q.og?ansHTML(q,kk):q.codeOpts?`<pre style="color:#111">${esc(q.o[kk])}</pre>`:(q.lines||q.screen||/\n/.test(q.o[kk]))?`<span class="ot con" style="background:#f3f3f3;color:#111">${esc(q.o[kk])}</span>`:`<span class="ot" style="color:#111">${/<[a-z][^>]*>/i.test(q.o[kk])?q.o[kk]:esc(q.o[kk])}</span>`}</div>`;}).join("")}</div></div>
     <div class="fb ${ok?"good":"bad"}" style="margin-top:10px"><b>Why:</b> ${q.e}${q.s==="ap"&&q.c&&!/<MISSING/.test(q.c)?`<br><button class="try" onclick="toApSandbox(X.list[${k}])">▶ Run this AP code${q.grid?" on the robot grid":""}</button>`:""}</div></div>`;});
   document.getElementById("apxRun").innerHTML=h;window.scrollTo(0,0);}
 function apxRetakeMissed(){const miss=X.list.filter((q,k)=>!apxOk(q,X.sel[k]));if(!miss.length){alert("You didn't miss any!");return;}const per=+xTime.value;
   X={list:shuffle(miss),i:0,sel:miss.map(()=>[]),flag:miss.map(()=>false),locked:miss.map(()=>false),order:null,mode:X.mode,t0:Date.now(),limit:per?Math.round(per*60*miss.length):0,done:false};
   X.order=X.list.map(q=>q.fixed?q.o.map((_,k)=>k):shuffle(q.o.map((_,k)=>k)));clearInterval(window.__apxT);if(X.limit)window.__apxT=setInterval(apxTick,1000);apxRender();window.scrollTo(0,0);}
 function apxNew(){X=null;document.getElementById("apxRun").style.display="none";document.getElementById("apxSetup").style.display="block";apxSetupInfo();}
-function apxSetupInfo(){const ap=QDATA.filter(q=>APT.includes(q.t)).length;document.getElementById("xInfo").textContent=ap+" AP-style questions in the bank";
-  document.getElementById("xHist").innerHTML=S.apx.length?"Your AP-style tests: "+S.apx.slice(-8).map(r=>`<span class="pill">${r.pct}% (${r.c}/${r.n})</span>`).join(" "):"";}
+function apxSetupInfo(){document.getElementById("xInfo").textContent=QDATA.length+" questions in the bank";
+  document.getElementById("xHist").innerHTML=S.apx.length?"Your past tests: "+S.apx.slice(-8).map(r=>`<span class="pill">${r.pct}% (${r.c}/${r.n})</span>`).join(" "):"";}
 document.addEventListener("keydown",e=>{if(!document.getElementById("v-apx").classList.contains("on")||!X||X.done)return;if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;
   if(/^[1-4]$/.test(e.key)){const pos=+e.key-1;const o=X.order[X.i];if(o&&o[pos]!==undefined)apxPick(o[pos]);}
   if(e.key==="ArrowRight"&&X.i<X.list.length-1)apxNext();if(e.key==="ArrowLeft"&&X.mode!=="lock"&&X.i>0)apxGo(X.i-1);});

@@ -39,6 +39,29 @@ function runCode(code) {
   catch (e) { return String(e.message).includes("INF") ? "INFINITE" : "ERROR:" + e.message; }
   return logs.join(" ");
 }
+function runApp(code, opt) {
+  opt = opt || {};
+  const lines = [], el = {}, handlers = [];
+  const fmt = v => Array.isArray(v) ? JSON.stringify(v).replace(/,/g, ", ") : String(v);
+  const guarded = code.replace(/(while\s*\([^{]*\)\s*\{|for\s*\([^{]*\)\s*\{)/g, '$1 if(++__g>200000) throw new Error("INF");');
+  const api = {
+    __log: (...a) => lines.push(a.map(fmt).join(" ")),
+    setText: (id, v) => { el[id] = String(v); }, getText: id => (id in el ? el[id] : ""), getNumber: id => Number(id in el ? el[id] : 0),
+    setProperty: (id, p, v) => { el[id + "." + p] = v; }, onEvent: (id, ev, fn) => handlers.push({ id, ev, fn }),
+    setScreen: id => { el.__screen = id; }, appendItem: (l, v) => l.push(v), insertItem: (l, i, v) => l.splice(i, 0, v), removeItem: (l, i) => l.splice(i, 1),
+    randomNumber: (a, b) => (opt.rand ? opt.rand(a, b) : a + Math.floor(Math.random() * (b - a + 1))),
+    getColumn: (t, c) => ((opt.tables || {})[t + "." + c] || []).slice()
+  };
+  Object.assign(el, opt.init || {});
+  const pre = "var __g=0; var console={log:function(){__log.apply(null,arguments);}};";
+  const names = Object.keys(api);
+  let err = null;
+  try {
+    new Function(...names, pre + guarded).apply(null, names.map(n => api[n]));
+    for (const c of (opt.clicks || [])) { const h = handlers.filter(x => x.id === c); if (!h.length) throw new Error("no handler for " + c); h.forEach(x => x.fn()); }
+  } catch (e) { err = String(e.message).includes("INF") ? "INFINITE" : "ERROR: " + e.message; }
+  return { lines, el, err, text: err ? (lines.length ? lines.join("\n") + "\n" : "") + err : lines.join("\n") };
+}
 const norm = s => String(s).toLowerCase().replace(/[\s"'\[\]]/g, "");
 const matches = (res, opt) => {
   if (res === "INFINITE") return /infinite/i.test(opt);
@@ -77,7 +100,16 @@ let checked = 0; const problems = [];
 Q.forEach((q, idx) => {
   const ans = Array.isArray(q.a) ? q.a : [q.a];
   if (q.nocheck) return;
-  if (q.ap && q.s === "ap" && !q.js) { if (apCheck(q, idx)) checked++; return; } // hand-verified (output differs only by spacing, or answer is a count)
+  if (q.ap && q.s === "ap" && !q.js) { if (apCheck(q, idx)) checked++; return; }
+  if (q.s === "js" && q.c && (q.xo !== undefined || q.lines || q.screen)) {
+    checked++;
+    const r = runApp(q.c, { clicks: q.clicks, init: q.init, tables: q.tables, rand: q.randv ? (() => { let k = 0; return () => q.randv[k++ % q.randv.length]; })() : null });
+    const actual = q.screen ? (r.err ? r.err : (r.el[q.screen] !== undefined ? r.el[q.screen] : "")) : r.text;
+    if (q.xo !== undefined) { if (String(q.xo).trim() !== String(actual).trim() && !(String(q.xo).startsWith("ERROR") && String(actual).startsWith("ERROR"))) problems.push(`#${idx} (${q.t}): xo says ${JSON.stringify(q.xo)} but the code actually gives ${JSON.stringify(actual)}`); return; }
+    const good = q.o.map((o, k) => String(o).trim() === String(actual).trim() ? k : -1).filter(k => k >= 0);
+    if (JSON.stringify(good) !== JSON.stringify(ans)) problems.push(`#${idx} (${q.t}): exact output ${JSON.stringify(actual)} matches options ${JSON.stringify(good)}, key ${JSON.stringify(ans)}`);
+    return;
+  } // hand-verified (output differs only by spacing, or answer is a count)
   if (q.vo && q.vo.custom) { checked++; const r = runCode(q.vo.custom); if (norm(r) !== norm(q.vo.expect)) problems.push(`#${idx}: custom check got "${r}", expected "${q.vo.expect}"`); return; }
   if (q.vo && q.vo.setup !== undefined && !q.vo.expr) {
     checked++; const good = [];
@@ -94,6 +126,20 @@ Q.forEach((q, idx) => {
   const good = q.o.map((o, k) => matches(r, o) ? k : -1).filter(k => k >= 0);
   if (JSON.stringify(good) !== JSON.stringify(ans)) problems.push(`#${idx}: code printed "${r}" -> matching options ${JSON.stringify(good)}, answer key ${JSON.stringify(ans)}  (spacing-only differences like "45" vs "4 5" are OK)`);
 });
+
+// ---------- convert old questions: separate console.logs become separate LINES ----------
+let converted = 0;
+Q.forEach(q => {
+  if (q.s !== "js" || !q.out || !q.c || q.lines || q.xo !== undefined || q.multi) return;
+  const r = runApp(q.c, {});
+  if (r.err || r.lines.length < 2) return;
+  if (!r.lines.every(l => l.length && !/\s/.test(l))) { q.sp = 1; return; }
+  const tok = String(q.o[q.a]).trim().split(/\s+/);
+  if (tok.join("\n") !== r.lines.join("\n")) { q.sp = 1; return; }
+  q.o = q.o.map(o => /infinite|error|nothing|undefined is|loop/i.test(o) ? o : String(o).trim().split(/\s+/).join("\n"));
+  q.lines = 1; converted++;
+});
+console.log("Old questions converted to line-by-line output: " + converted);
 
 // ---------- step-through traces for lessons ----------
 function fmtV(v) { if (Array.isArray(v)) return "[" + v.map(x => typeof x === "string" ? '"' + x + '"' : fmtV(x)).join(", ") + "]"; if (typeof v === "string") return '"' + v + '"'; return String(v); }
@@ -126,7 +172,7 @@ const emptyTraps = MISTAKES.filter(m => !m.qids.length).map(m => m.id); if (empt
 
 // ---------- build ----------
 const slim = Q.map(q => { const o = { t: q.t, d: q.d, s: q.s, o: q.o, a: q.a, e: q.e }; if (q.q) o.q = q.q.replace(/<MISSING>/g, "&lt;MISSING&gt;"); if (q.c) o.c = q.c; if (q.out) o.out = 1; if (q.multi) o.multi = 1; if (q.codeOpts) o.codeOpts = 1;
-  ["ap", "pre", "grid", "og", "fig", "ofig", "blk", "fixed", "vars"].forEach(k => { if (q[k] !== undefined) o[k] = q[k]; });
+  ["ap", "pre", "grid", "og", "fig", "ofig", "blk", "fixed", "vars", "lines", "sp", "fmt", "screen", "clicks", "init"].forEach(k => { if (q[k] !== undefined) o[k] = q[k]; });
   if (q.ap && q.grid && q.goal) o.grid = Object.assign({}, q.grid, { goal: q.goal });
   return o; });
 const j = x => JSON.stringify(x).replace(/<\//g, "<\\/");
