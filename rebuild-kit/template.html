@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSP Unit 6 Mastery: Lists, Loops & Traversals</title>
+<style>
+:root{--bg:#0f1220;--panel:#171b2e;--panel2:#1e2340;--line:#2c3260;--txt:#e7e9f5;--mut:#9aa0c3;--acc:#8b7cff;--acc2:#5ee0c1;--bad:#ff6b81;--good:#3ddc97;--warn:#ffc857;--code:#0b0e1a}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+header{position:sticky;top:0;z-index:10;background:#12152a;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;white-space:nowrap}
+header h1 span{color:var(--acc)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--mut);padding:7px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button:hover{color:var(--txt);background:var(--panel)}
+nav button.on{color:#fff;background:var(--acc);}
+.badge{background:var(--bad);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px}
+main{max-width:1050px;margin:0 auto;padding:22px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.stat{background:var(--panel2);border-radius:12px;padding:14px}
+.stat b{font-size:28px;display:block}
+.stat small{color:var(--mut)}
+.btn{background:var(--acc);color:#fff;border:0;padding:10px 16px;border-radius:10px;cursor:pointer;font-size:15px;font-weight:600}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.btn.good{background:var(--good);color:#06291b}
+.btn.bad{background:var(--bad)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+h2{margin:0 0 10px}h3{margin:18px 0 8px;color:var(--acc2)}
+.tag{font-size:12px;background:var(--panel2);color:var(--mut);padding:2px 8px;border-radius:8px;vertical-align:middle;font-weight:400}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font-family:Consolas,Menlo,monospace;font-size:.92em;color:#ffd6a5}
+pre.code{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font-family:Consolas,Menlo,monospace;font-size:14.5px;line-height:1.55;margin:10px 0;white-space:pre}
+pre.code.ap{border-left:4px solid var(--warn)}
+pre.code.js{border-left:4px solid var(--acc)}
+.kw{color:#c792ea}.str{color:#c3e88d}.num{color:#f78c6c}.fn{color:#82aaff}.cm{color:#676e95;font-style:italic}.apk{color:#ffcb6b;font-weight:600}
+.lang{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:-6px}
+.trap{background:rgba(255,107,129,.08);border:1px solid rgba(255,107,129,.35);border-radius:10px;padding:10px 12px;margin:10px 0}
+.tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.tbl th{background:var(--panel2)}
+.lv{display:flex;gap:4px;margin:8px 0 14px}
+.lv div{text-align:center}
+.lv span{display:block;min-width:54px;padding:8px;background:var(--panel2);border:1px solid var(--acc);border-radius:6px;font-family:monospace}
+.lv i{font-size:12px;color:var(--mut);font-style:normal}
+.lesson{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+.lnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.try{background:var(--panel2);color:var(--acc2);border:1px solid var(--acc2);border-radius:8px;padding:7px 12px;cursor:pointer;margin-top:8px}
+/* quiz */
+.qhead{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.qprompt{font-size:17px;margin:6px 0 4px;white-space:pre-line}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{display:flex;gap:12px;align-items:flex-start;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;color:var(--txt);font-size:15.5px;font-family:inherit;width:100%}
+.opt:hover{border-color:var(--acc)}
+.opt .L{font-weight:700;color:var(--acc);min-width:22px}
+.opt.sel{border-color:var(--acc);background:#2a2760}
+.opt.right{border-color:var(--good);background:rgba(61,220,151,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,129,.12)}
+.opt pre{margin:0;font-family:Consolas,monospace;font-size:14px;white-space:pre}
+.opt .ot{font-family:Consolas,monospace}
+.fb{margin-top:14px;border-radius:12px;padding:14px}
+.fb.good{background:rgba(61,220,151,.1);border:1px solid var(--good)}
+.fb.bad{background:rgba(255,107,129,.1);border:1px solid var(--bad)}
+.progress{height:8px;background:var(--panel2);border-radius:8px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+input[type=text],textarea,select{background:var(--code);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;font-family:Consolas,monospace}
+textarea{width:100%;min-height:260px;line-height:1.5}
+label.chk{display:inline-flex;gap:6px;align-items:center;background:var(--panel2);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:14px;margin:3px}
+.out{background:#05070f;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:80px;font-family:Consolas,monospace;white-space:pre-wrap}
+.topicbar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.topicbar .nm{width:190px}
+.topicbar .bar{flex:1;height:10px;background:var(--panel2);border-radius:6px;overflow:hidden}
+.topicbar .bar div{height:100%}
+.muted{color:var(--mut)}
+/* flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:10px auto}
+.fc{position:relative;height:300px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:26px;text-align:center;border:1px solid var(--line);overflow:auto}
+.fc .front{background:linear-gradient(135deg,#2a2463,#1b2047);font-size:26px;font-weight:700}
+.fc .back{background:var(--panel2);transform:rotateY(180deg);font-size:17px}
+.fc pre{text-align:left;font-size:14px}
+.vocab td:first-child{font-weight:700;color:var(--acc2);white-space:nowrap}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:8px;background:var(--panel2);color:var(--mut);margin-left:6px}
+.stars{color:var(--warn)}
+.review-item{border-bottom:1px solid var(--line);padding:12px 0}
+/* learn v2 */
+.learn-wrap{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
+.side{position:sticky;top:70px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;max-height:calc(100vh - 90px);overflow:auto}
+.side .sl{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:9px;cursor:pointer;color:var(--mut);font-size:14px}
+.side .sl:hover{background:var(--panel2);color:var(--txt)}
+.side .sl.on{background:var(--acc);color:#fff}
+.side .snum{width:22px;height:22px;border-radius:50%;background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.side .sl.on .snum{background:rgba(255,255,255,.25)}
+.side .sl.done .snum{background:var(--good);color:#06291b}
+.lhero{background:linear-gradient(135deg,#2a2463,#1a2a45);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
+.lhero .tag{display:inline-block}.lhero h2{font-size:26px;margin:4px 0 8px}
+.lhero .big{font-size:17px;color:#d9dcf2;margin:0}
+.blk{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.blk h4{margin:0 0 10px;font-size:15px;color:var(--acc2);text-transform:uppercase;letter-spacing:.05em}
+.rules{display:grid;gap:8px;margin:0;padding:0;list-style:none;counter-reset:r}
+.rules li{counter-increment:r;display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border-radius:10px;padding:10px 12px}
+.rules li::before{content:counter(r);background:var(--acc);color:#fff;border-radius:50%;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.trace{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.tcode{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:8px 0;font-family:Consolas,monospace;font-size:14px;overflow-x:auto}
+.tcode div{padding:1px 12px;white-space:pre;border-left:3px solid transparent}
+.tcode div .ln{color:#4b5280;display:inline-block;width:22px;user-select:none}
+.tcode div.cur{background:rgba(139,124,255,.22);border-left-color:var(--acc)}
+.tvars table{width:100%;border-collapse:collapse;font-family:Consolas,monospace;font-size:14px}
+.tvars td{border:1px solid var(--line);padding:6px 8px}
+.tvars td:first-child{color:var(--acc2);width:40%}
+.tvars td.chg{background:rgba(255,200,87,.15);color:var(--warn)}
+.tout{background:#05070f;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:Consolas,monospace;min-height:38px;margin-top:8px;white-space:pre-wrap}
+.tnote{margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(94,224,193,.1);border:1px solid rgba(94,224,193,.4);font-size:14px;min-height:20px}
+.tctl{display:flex;gap:6px;align-items:center;margin-top:10px}
+.tctl button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px}
+.tctl button:hover{border-color:var(--acc)}
+.boxes{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.boxes .bx{text-align:center}
+.boxes .bx span{display:block;min-width:56px;padding:9px 8px;background:var(--panel2);border:2px solid var(--acc);border-radius:8px;font-family:Consolas,monospace;font-size:15px;transition:all .3s}
+.boxes .bx i{font-size:12px;color:var(--mut);font-style:normal}
+.bx.new span{border-color:var(--good);background:rgba(61,220,151,.18)}
+.bx.shift span{border-color:var(--warn);background:rgba(255,200,87,.14)}
+.bx.gone span{border-color:var(--bad);background:rgba(255,107,129,.18);text-decoration:line-through}
+.bx.chg span{border-color:#82aaff;background:rgba(130,170,255,.18)}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mut);flex-wrap:wrap}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.lab-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.lab-ctl input{width:80px;padding:7px}
+.lab-ctl select{padding:7px}
+.lab-msg{font-family:Consolas,monospace;font-size:14px;margin:6px 0;color:#ffd6a5}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp .ct{font-weight:700;margin-bottom:-4px}
+.chk-q .copt{display:block;width:100%;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:9px 12px;margin:6px 0;color:var(--txt);cursor:pointer;font-family:Consolas,monospace;font-size:14.5px}
+.chk-q .copt:hover{border-color:var(--acc)}
+.chk-q .copt.right{border-color:var(--good);background:rgba(61,220,151,.12)}
+.chk-q .copt.wrong{border-color:var(--bad);background:rgba(255,107,129,.12)}
+.chk-q .ce{display:none;margin-top:6px;font-size:14px}
+.parts{display:grid;gap:8px;margin-top:8px}
+.parts div{display:flex;gap:10px;align-items:flex-start}
+.parts code{white-space:nowrap}
+.stepsx{counter-reset:s;display:grid;gap:10px}
+.stepsx div{counter-increment:s;background:var(--panel2);border-radius:12px;padding:12px 14px 12px 52px;position:relative}
+.stepsx div::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.lfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
+.warnlink{color:var(--acc2);cursor:pointer;text-decoration:underline;font-size:14px;margin-left:6px}
+/* mistakes page */
+.mgrid{display:grid;gap:14px}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;scroll-margin-top:80px}
+.mcard.flash{box-shadow:0 0 0 3px var(--acc)}
+.mcard h3{margin:0 0 6px;color:var(--txt);font-size:18px}
+.mcard .mnum{color:var(--acc);font-weight:800;margin-right:6px}
+.mthink{color:var(--mut);font-style:italic;margin:4px 0 8px}
+.mres{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.mres div{border-radius:10px;padding:9px 12px;font-family:Consolas,monospace;font-size:14px}
+.mres .w{background:rgba(255,107,129,.1);border:1px solid rgba(255,107,129,.45)}
+.mres .r{background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.45)}
+.mres small{display:block;font-family:Segoe UI,sans-serif;color:var(--mut);font-size:12px;margin-bottom:2px}
+.mrule{background:rgba(139,124,255,.12);border-left:4px solid var(--acc);padding:8px 12px;border-radius:8px;margin:8px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:20px;padding:6px 14px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--acc);border-color:var(--acc)}
+.reveal{cursor:pointer;color:var(--acc2);font-size:14px;margin-top:4px;display:inline-block}
+.kbd{font-size:12px;color:var(--mut)}
+@media(max-width:850px){.learn-wrap{grid-template-columns:1fr}.side{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:4px}.trace,.cmp,.mres{grid-template-columns:1fr}}
+@media(max-width:700px){header{padding:8px}main{padding:12px}.topicbar .nm{width:120px}}
+</style>
+</head>
+<body>
+<header>
+<h1>CSP Unit 6 <span>Mastery</span></h1>
+<nav id="nav">
+<button data-v="home" class="on">Home</button>
+<button data-v="learn">Learn</button>
+<button data-v="common">Common Mistakes</button>
+<button data-v="vocab">Vocab</button>
+<button data-v="cards">Flashcards</button>
+<button data-v="practice">Practice</button>
+<button data-v="mistakes">My Mistakes <span class="badge" id="mbadge">0</span></button>
+<button data-v="sandbox">Code Sandbox</button>
+</nav>
+</header>
+<main>
+
+<!-- HOME -->
+<section class="view on" id="v-home">
+<div class="card">
+<h2>Unit 6: Lists, Loops & Traversals</h2>
+<p class="muted" id="countdown"></p>
+<div class="grid" id="stats"></div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Quick start</h3>
+<div class="row">
+<button class="btn" onclick="quick('quick')">Quick 15</button>
+<button class="btn" onclick="quick('exam')">Exam Simulation (40 Q, no hints)</button>
+<button class="btn sec" onclick="quick('hard')">Hardest only ★★★</button>
+<button class="btn sec" onclick="quick('unseen')">Questions I haven't seen</button>
+<button class="btn bad" onclick="startMistakes()">Drill my mistakes</button>
+</div>
+<p class="muted" style="margin-bottom:0">Recommended plan: <b>Learn</b> (11 lessons) → <b>Common Mistakes</b> (24 traps) → Vocab and flashcards → practice by topic → drill <b>My Mistakes</b> to 0 → 2 exam sims. Shortcuts in practice: keys 1–4 pick an answer, Enter checks.</p>
+</div>
+<div class="card"><h3 style="margin-top:0">Accuracy by topic</h3><div id="topicStats"></div></div>
+<div class="card"><h3 style="margin-top:0">Where these questions come from</h3>
+<p class="muted" style="margin:0">Every question is original and built from your Code Studio Unit 6 (CSP '25-'26): Lists Explore/Investigate/Practice/Make, Loops, Traversals, the Hackathon, and the AP Pseudocode Check-For-Understanding levels. They're modeled on the topics and trap patterns that show up on the Code.org Unit 6 assessment and the AP CSP exam. Every code question's answer key was checked by actually running the code.</p></div>
+</section>
+
+<!-- LEARN -->
+<section class="view" id="v-learn">
+<div class="learn-wrap"><aside class="side" id="lside"></aside><div id="lmain"></div></div>
+</section>
+
+<!-- COMMON MISTAKES -->
+<section class="view" id="v-common">
+<div class="lhero"><div class="tag">The traps that cost people points</div><h2>Common Mistakes</h2><p class="big">Each card shows the trap, the answer most people pick, the real answer, and a rule so you never fall for it again. Then hit <b>Drill</b> to practice only the questions built on that trap.</p></div>
+<div class="chips" id="mchips"></div>
+<div class="row" style="margin-bottom:12px"><button class="btn bad" onclick="drillAllTraps()">Drill 25 random trap questions</button><span class="muted" id="mgotit"></span></div>
+<div class="mgrid" id="mgrid"></div>
+</section>
+
+<!-- VOCAB -->
+<section class="view" id="v-vocab">
+<div class="card"><h2>Vocabulary</h2><p class="muted">★ = official Code.org Unit 6 vocab (these definitions are word-for-word what Code.org uses). The rest are terms the questions use constantly.</p>
+<input type="text" id="vsearch" placeholder="Search terms..." style="width:100%;margin-bottom:10px">
+<table class="tbl vocab" id="vtable"></table></div>
+</section>
+
+<!-- FLASHCARDS -->
+<section class="view" id="v-cards">
+<div class="card">
+<div class="row" style="justify-content:space-between">
+<div class="row"><b>Deck:</b><select id="deckSel"></select>
+<label class="chk"><input type="checkbox" id="onlyUnknown"> Only cards I don't know</label></div>
+<div class="muted" id="fcCount"></div>
+</div>
+<div class="fc-wrap"><div class="fc" id="fc"><div class="face front" id="fcFront"></div><div class="face back" id="fcBack"></div></div></div>
+<p class="muted" style="text-align:center;margin:0">Click the card (or press Space) to flip · ← → to move · K = know it · D = don't know</p>
+<div class="row" style="justify-content:center;margin-top:12px">
+<button class="btn sec" onclick="fcMove(-1)">← Prev</button>
+<button class="btn bad" onclick="fcMark(false)">Don't know</button>
+<button class="btn good" onclick="fcMark(true)">Know it</button>
+<button class="btn sec" onclick="fcMove(1)">Next →</button>
+<button class="btn sec" onclick="fcShuffle()">Shuffle</button>
+</div>
+</div>
+</section>
+
+<!-- PRACTICE -->
+<section class="view" id="v-practice">
+<div class="card" id="pSetup">
+<h2>Build a practice set</h2>
+<p class="muted">Pick topics, then start. Every wrong answer goes into <b>Mistakes</b> automatically.</p>
+<div id="topicChecks"></div>
+<div class="row" style="margin-top:12px">
+<label>Questions: <select id="pCount"><option>10</option><option selected>20</option><option>30</option><option>40</option><option value="999">All matching</option></select></label>
+<label>Difficulty: <select id="pDiff"><option value="0">All</option><option value="2">★★ and up</option><option value="3">★★★ only</option></select></label>
+<label class="chk"><input type="checkbox" id="pType"> Type-the-output mode (no choices shown, much harder)</label>
+<label class="chk"><input type="checkbox" id="pExam"> Exam mode (no feedback until the end)</label>
+</div>
+<div class="row" style="margin-top:12px"><button class="btn" onclick="startCustom()">Start</button><span class="muted" id="poolInfo"></span></div>
+</div>
+<div class="card" id="pRun" style="display:none"></div>
+</section>
+
+<!-- MISTAKES -->
+<section class="view" id="v-mistakes">
+<div class="card">
+<h2>My Mistakes</h2>
+<p class="muted">Every question you miss lands here. To clear it, you have to get it right <b>2 times in a row</b> in Drill mode, and the choices get shuffled each time so you can't memorize letter positions. Goal: 0 mistakes before Tuesday.</p>
+<div class="row"><button class="btn bad" onclick="startMistakes()">Drill mistakes</button><button class="btn sec" onclick="clearMistakes()">Reset bank</button></div>
+</div>
+<div class="card" id="mList"></div>
+</section>
+
+<!-- SANDBOX -->
+<section class="view" id="v-sandbox">
+<div class="card">
+<h2>Code Sandbox (App Lab JavaScript)</h2>
+<p class="muted">Supports console.log, appendItem, insertItem, removeItem, randomNumber, and .length. Use it to check your traces: change a number and predict the output BEFORE you hit Run. Infinite loops get stopped automatically.</p>
+<div class="row" style="margin-bottom:8px"><select id="sbEx"></select><button class="btn" onclick="sbRun()">▶ Run</button><button class="btn sec" onclick="document.getElementById('sbCode').value=''">Clear</button></div>
+<textarea id="sbCode" spellcheck="false"></textarea>
+<h3>Console</h3>
+<div class="out" id="sbOut"></div>
+</div>
+</section>
+</main>
+
+<script>
+const QDATA = __QDATA__;
+const LESSONS = __LESSONS__;
+const MISTAKES = __MISTAKES__;
+const TOPICS = {lists:"Lists (App Lab)",aplists:"AP Pseudocode Lists",while:"While Loops",for:"For Loops",repeat:"REPEAT & AP Loops",trav:"Traversals",pattern:"Filter / Map / Reduce",bugs:"Debugging & Off-by-One",random:"Random & Simulation",applab:"App Lab Apps & Data",concept:"Concepts & Vocab",mixed:"Boss Mix (Hardest)"};
+QDATA.forEach((q,i)=>q.id="q"+i);
+
+/* ---------- storage ---------- */
+const KEY="csp_u6_mastery_v1";
+let S = JSON.parse(localStorage.getItem(KEY)||"null") || {stats:{},mistakes:{},cards:{},exams:[],mastered:0};
+function save(){localStorage.setItem(KEY,JSON.stringify(S));updateBadge();}
+function updateBadge(){document.getElementById("mbadge").textContent=Object.keys(S.mistakes).length;}
+
+/* ---------- nav ---------- */
+function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));if(v==="home")renderHome();if(v==="mistakes")renderMistakes();if(v==="cards")fcRender();if(v==="learn")renderLearn();if(v==="common")renderCommon();window.scrollTo(0,0);}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+function jump(id){document.getElementById(id).scrollIntoView({behavior:"smooth"});}
+
+/* ---------- highlighting ---------- */
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const JSKW=/^(var|for|while|if|else|function|return|true|false|undefined)$/;
+const JSFN=/^(console|log|appendItem|insertItem|removeItem|randomNumber|setText|getText|getNumber|setProperty|onEvent|getColumn|updateScreen|length)$/;
+const APKW=/^(REPEAT|UNTIL|TIMES|FOR|EACH|IN|IF|ELSE|PROCEDURE|RETURN|DISPLAY|APPEND|INSERT|REMOVE|LENGTH|RANDOM|MOD|AND|OR|NOT|MOVE_FORWARD|ROTATE_LEFT|ROTATE_RIGHT|true|false)$/;
+function hl(code,ap){
+  let out="";const re=/(\/\/.*$)|("(?:[^"\\]|\\.)*")|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|([\s\S])/gm;let m;
+  while((m=re.exec(code))){
+    if(m[1])out+=`<span class="cm">${esc(m[1])}</span>`;
+    else if(m[2])out+=`<span class="str">${esc(m[2])}</span>`;
+    else if(m[3])out+=`<span class="num">${m[3]}</span>`;
+    else if(m[4]){const w=m[4];if(ap&&APKW.test(w))out+=`<span class="apk">${w}</span>`;else if(!ap&&JSKW.test(w))out+=`<span class="kw">${w}</span>`;else if(!ap&&JSFN.test(w))out+=`<span class="fn">${w}</span>`;else out+=esc(w);}
+    else out+=esc(m[5]);
+  }return out;
+}
+function codeBlock(c,ap){return `<div class="lang">${ap?"AP Pseudocode":"App Lab (JavaScript)"}</div><pre class="code ${ap?"ap":"js"}">${hl(c,ap)}</pre>`;}
+
+/* ---------- runner ---------- */
+function fmtVal(v){if(Array.isArray(v))return "["+v.map(x=>typeof x==="string"?'"'+x+'"':fmtVal(x)).join(", ")+"]";return String(v);}
+function runJS(code){
+  const logs=[];
+  const guarded=code.replace(/(while\s*\([^{]*\)\s*\{|for\s*\([^{]*\)\s*\{)/g,'$1 if(++__g>100000) throw new Error("__INF__");');
+  const pre=`var __g=0;function appendItem(l,v){l.push(v);}function insertItem(l,i,v){l.splice(i,0,v);}function removeItem(l,i){l.splice(i,1);}
+function randomNumber(a,b){return a+Math.floor(Math.random()*(b-a+1));}var console={log:function(){__log(Array.prototype.slice.call(arguments).map(__f).join(" "));}};
+function setText(id,t){__log("[setText "+id+"] "+t);}function setProperty(id,p,v){__log("[setProperty "+id+" "+p+"] "+v);}function getText(){return "";}function getNumber(){return 0;}function onEvent(){__log("(onEvent handlers don't run in the sandbox)");}`;
+  try{new Function("__log","__f",pre+guarded)(s=>logs.push(s),fmtVal);}
+  catch(e){logs.push(String(e.message).includes("__INF__")?"⚠ INFINITE LOOP: stopped after 100,000 iterations":"❌ Error: "+e.message);}
+  return logs;
+}
+
+/* ---------- home ---------- */
+function topicAcc(){const r={};for(const t in TOPICS)r[t]={c:0,w:0,n:0};QDATA.forEach(q=>{r[q.t].n++;const s=S.stats[q.id];if(s){r[q.t].c+=s.c;r[q.t].w+=s.w;}});return r;}
+function renderHome(){
+  const test=new Date(2026,11,1,8,0,0);const days=Math.ceil((test-new Date())/864e5);
+  document.getElementById("countdown").textContent=days>0?`Test: Tuesday, Dec 1. ${days} day${days>1?"s":""} left.`:"Test day. You've got this.";
+  let seen=0,c=0,w=0;for(const k in S.stats){seen++;c+=S.stats[k].c;w+=S.stats[k].w;}
+  const acc=c+w?Math.round(100*c/(c+w)):0;
+  document.getElementById("stats").innerHTML=`<div class="stat"><b>${QDATA.length}</b><small>questions in the bank</small></div><div class="stat"><b>${seen}</b><small>questions seen</small></div><div class="stat"><b>${acc}%</b><small>accuracy (${c}/${c+w})</small></div><div class="stat"><b style="color:var(--bad)">${Object.keys(S.mistakes).length}</b><small>open mistakes · ${S.mastered||0} cleared</small></div>`+(S.exams.length?`<div class="stat"><b>${S.exams[S.exams.length-1]}%</b><small>last exam sim</small></div>`:"");
+  const ta=topicAcc();let h="";
+  for(const t in TOPICS){const a=ta[t];const tot=a.c+a.w;const p=tot?Math.round(100*a.c/tot):0;const col=!tot?"#444":p>=90?"var(--good)":p>=70?"var(--warn)":"var(--bad)";
+    h+=`<div class="topicbar"><span class="nm">${TOPICS[t]}</span><div class="bar"><div style="width:${tot?p:0}%;background:${col}"></div></div><span style="width:110px" class="muted">${tot?p+"% ("+tot+")":"not started"} · ${a.n}Q</span><button class="btn sec" style="padding:4px 10px;font-size:13px" onclick="startTopic('${t}')">Practice</button></div>`;}
+  document.getElementById("topicStats").innerHTML=h;
+}
+
+/* ---------- practice engine ---------- */
+let P=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildTopicChecks(){let h="";for(const t in TOPICS){const n=QDATA.filter(q=>q.t===t).length;h+=`<label class="chk"><input type="checkbox" class="tchk" value="${t}" checked> ${TOPICS[t]} <span class="pill">${n}</span></label>`;}
+  h+=`<div style="margin-top:6px"><button class="btn sec" style="padding:4px 10px;font-size:13px" onclick="document.querySelectorAll('.tchk').forEach(c=>c.checked=true);poolInfo()">All</button> <button class="btn sec" style="padding:4px 10px;font-size:13px" onclick="document.querySelectorAll('.tchk').forEach(c=>c.checked=false);poolInfo()">None</button></div>`;
+  document.getElementById("topicChecks").innerHTML=h;document.querySelectorAll(".tchk,#pDiff,#pType").forEach(e=>e.onchange=poolInfo);poolInfo();}
+function currentPool(){const ts=[...document.querySelectorAll(".tchk:checked")].map(c=>c.value);const d=+document.getElementById("pDiff").value;const typed=document.getElementById("pType").checked;
+  return QDATA.filter(q=>ts.includes(q.t)&&q.d>=d&&(!typed||(q.out&&!q.multi)));}
+function poolInfo(){document.getElementById("poolInfo").textContent=currentPool().length+" questions match";}
+function startCustom(){const pool=currentPool();if(!pool.length){alert("No questions match those settings.");return;}
+  const n=+document.getElementById("pCount").value;start(shuffle(pool).slice(0,n),{exam:document.getElementById("pExam").checked,typed:document.getElementById("pType").checked,title:"Custom practice"});}
+function startTopic(t){start(shuffle(QDATA.filter(q=>q.t===t)).slice(0,20),{title:TOPICS[t]});}
+function quick(kind){
+  if(kind==="quick")start(shuffle(QDATA).slice(0,15),{title:"Quick 15"});
+  if(kind==="hard")start(shuffle(QDATA.filter(q=>q.d===3)).slice(0,20),{title:"Hardest ★★★"});
+  if(kind==="unseen"){const u=QDATA.filter(q=>!S.stats[q.id]);if(!u.length){alert("You've seen every question!");return;}start(shuffle(u).slice(0,20),{title:"Unseen questions"});}
+  if(kind==="exam"){// weighted like the unit test: lots of tracing
+    const pick=(t,n)=>shuffle(QDATA.filter(q=>q.t===t)).slice(0,n);
+    const set=[...pick("lists",5),...pick("aplists",5),...pick("while",4),...pick("for",4),...pick("repeat",3),...pick("trav",6),...pick("pattern",1),...pick("bugs",3),...pick("random",2),...pick("applab",2),...pick("concept",3),...pick("mixed",2)];
+    start(shuffle(set),{exam:true,title:"Exam Simulation",isExam:true});}
+}
+function startMistakes(){const ids=Object.keys(S.mistakes);if(!ids.length){alert("No mistakes in the bank. Nice! Go practice more to find weak spots.");return;}
+  start(shuffle(ids.map(id=>QDATA.find(q=>q.id===id))),{drill:true,title:"Mistake Drill"});}
+function start(list,opt){
+  P={list,i:0,opt:opt||{},answers:[],t0:Date.now()};
+  show("practice");document.getElementById("pSetup").style.display="none";const r=document.getElementById("pRun");r.style.display="block";renderQ();
+}
+function stars(d){return "★".repeat(d)+"☆".repeat(3-d);}
+function renderQ(){
+  const r=document.getElementById("pRun");const q=P.list[P.i];
+  const typed=P.opt.typed&&q.out&&!q.multi;
+  P.order=shuffle(q.o.map((_,k)=>k));P.sel=[];P.checked=false;
+  const ap=q.s==="ap";
+  let prompt=q.q||(q.out?(ap?"What is displayed when this code segment runs?":"What is displayed in the console after this code runs?"):"");
+  let h=`<div class="qhead"><span>${P.opt.title} · Question ${P.i+1} of ${P.list.length}${P.opt.drill?` · streak ${S.mistakes[q.id]?S.mistakes[q.id].streak:0}/2`:""}</span><span>${TOPICS[q.t]} · <span class="stars">${stars(q.d)}</span></span></div>
+  <div class="progress"><div style="width:${100*P.i/P.list.length}%"></div></div>
+  <div class="qprompt">${prompt}</div>${q.multi?'<div class="muted">Select TWO answers.</div>':""}${q.out&&!q.q?'<div class="muted" style="font-size:13px">Values printed by separate console.log / DISPLAY calls are shown separated by spaces.</div>':""}
+  ${q.c?codeBlock(q.c,ap):""}`;
+  if(typed){h+=`<div style="margin-top:12px"><input type="text" id="typedAns" placeholder="Type exactly what is displayed (e.g. 7 4 1, [3, 5], undefined, infinite loop, error)" style="width:100%"></div>`;}
+  else{h+=`<div class="opts">`;P.order.forEach((k,pos)=>{const o=q.o[k];const L="ABCDEFG"[pos];
+    h+=`<button class="opt" data-k="${k}" onclick="pick(${k})"><span class="L">${L}</span>${q.codeOpts?`<pre>${hl(o,ap)}</pre>`:`<span class="ot">${esc(o)}</span>`}</button>`;});h+=`</div>`;}
+  h+=`<div id="fb"></div><div class="row" style="margin-top:14px"><button class="btn" id="chkBtn" onclick="check()">${P.opt.exam?"Submit & next":"Check"}</button><button class="btn sec" onclick="quit()">End session</button></div>`;
+  r.innerHTML=h;
+  const ti=document.getElementById("typedAns");if(ti){ti.focus();ti.onkeydown=e=>{if(e.key==="Enter")check();};}
+}
+function pick(k){if(P.checked)return;const q=P.list[P.i];
+  if(q.multi){P.sel=P.sel.includes(k)?P.sel.filter(x=>x!==k):[...P.sel,k];}else P.sel=[k];
+  document.querySelectorAll(".opt").forEach(b=>b.classList.toggle("sel",P.sel.includes(+b.dataset.k)));}
+function normAns(s){return String(s).toLowerCase().replace(/["'\[\]]/g,"").replace(/\s*,\s*/g,",").replace(/\s+/g," ").trim();}
+function check(){
+  const q=P.list[P.i];
+  if(P.checked){next();return;}
+  const typed=P.opt.typed&&q.out&&!q.multi;let ok,given;
+  if(typed){const v=document.getElementById("typedAns").value;if(!v.trim())return;given=v;const corr=q.o[q.a];
+    if(/infinite/i.test(corr))ok=/inf/i.test(v);else if(/^error/i.test(corr))ok=/err/i.test(v);else ok=normAns(v)===normAns(corr);}
+  else{if(!P.sel.length)return;const ans=Array.isArray(q.a)?q.a:[q.a];if(q.multi&&P.sel.length!==ans.length){alert("Select exactly "+ans.length+" answers.");return;}
+    ok=ans.length===P.sel.length&&ans.every(a=>P.sel.includes(a));given=P.sel;}
+  record(q,ok);P.answers.push({q,ok,given});P.checked=true;
+  if(P.opt.exam){next();return;}
+  showFeedback(q,ok,typed);
+  document.getElementById("chkBtn").textContent=P.i+1<P.list.length?"Next →":"See results";
+}
+function showFeedback(q,ok,typed){
+  const ans=Array.isArray(q.a)?q.a:[q.a];
+  document.querySelectorAll(".opt").forEach(b=>{const k=+b.dataset.k;if(ans.includes(k))b.classList.add("right");else if(P.sel.includes(k))b.classList.add("wrong");});
+  let h=`<div class="fb ${ok?"good":"bad"}"><b>${ok?"✅ Correct":"❌ Not quite"}</b>${typed?` · Answer: <code>${esc(q.o[q.a])}</code>`:""}<p style="margin:8px 0 0">${q.e}</p>`;
+  if(q.s==="js"&&q.c&&q.out)h+=`<button class="try" onclick="toSandbox(P.list[P.i].c)">▶ Open this code in the Sandbox</button>`;
+  const tr=Q2TRAP[q.id];if(tr)h+=`<p style="margin:8px 0 0">🧠 This question uses the trap: <span class="warnlink" style="margin:0" onclick="gotoTrap('${tr.id}')">${tr.title}</span></p>`;
+  if(!ok)h+=`<p class="muted" style="margin:8px 0 0">Added to My Mistakes.</p>`;
+  h+=`</div>`;document.getElementById("fb").innerHTML=h;
+}
+function record(q,ok){
+  const s=S.stats[q.id]||(S.stats[q.id]={c:0,w:0});ok?s.c++:s.w++;
+  if(!ok){const m=S.mistakes[q.id]||(S.mistakes[q.id]={streak:0,misses:0});m.streak=0;m.misses++;
+    if(P.opt.drill){P.list.push(q);} }
+  else if(S.mistakes[q.id]){const m=S.mistakes[q.id];if(P.opt.drill||true){m.streak++;if(m.streak>=2){delete S.mistakes[q.id];S.mastered=(S.mastered||0)+1;}else if(P.opt.drill){P.list.push(q);}}}
+  save();
+}
+function next(){P.i++;if(P.i>=P.list.length){results();return;}renderQ();window.scrollTo(0,0);}
+function quit(){if(P.answers.length)results();else{document.getElementById("pRun").style.display="none";document.getElementById("pSetup").style.display="block";}}
+function results(){
+  const n=P.answers.length,c=P.answers.filter(a=>a.ok).length,pct=n?Math.round(100*c/n):0;
+  if(P.opt.isExam&&n){S.exams.push(pct);save();}
+  const mins=Math.round((Date.now()-P.t0)/60000);
+  const byT={};P.answers.forEach(a=>{const t=a.q.t;byT[t]=byT[t]||{c:0,n:0};byT[t].n++;if(a.ok)byT[t].c++;});
+  let h=`<h2>${P.opt.title}: ${c}/${n} (${pct}%)</h2><p class="muted">${mins} min · ${pct===100?"Perfect. Now try type-the-output mode.":pct>=90?"Close to 100. Drill the misses.":"Go back over the explanations below, then drill your mistakes."}</p>`;
+  h+=`<table class="tbl"><tr><th>Topic</th><th>Score</th></tr>${Object.keys(byT).map(t=>`<tr><td>${TOPICS[t]}</td><td>${byT[t].c}/${byT[t].n}</td></tr>`).join("")}</table>`;
+  const wrong=P.answers.filter(a=>!a.ok);
+  if(wrong.length){h+=`<h3>Review what you missed</h3>`;wrong.forEach(a=>{const q=a.q;const ans=Array.isArray(q.a)?q.a:[q.a];
+    h+=`<div class="review-item"><div class="qprompt">${q.q||"What is displayed?"}</div>${q.c?codeBlock(q.c,q.s==="ap"):""}<div><b>Your answer:</b> ${Array.isArray(a.given)?a.given.map(k=>q.codeOpts?"<pre class='code'>"+esc(q.o[k])+"</pre>":"<code>"+esc(q.o[k])+"</code>").join(" "):"<code>"+esc(a.given)+"</code>"}</div><div><b>Correct:</b> ${ans.map(k=>q.codeOpts?"<pre class='code'>"+esc(q.o[k])+"</pre>":"<code>"+esc(q.o[k])+"</code>").join(" ")}</div><p>${q.e}</p></div>`;});}
+  h+=`<div class="row"><button class="btn" onclick="show('home')">Home</button><button class="btn bad" onclick="startMistakes()">Drill mistakes (${Object.keys(S.mistakes).length})</button><button class="btn sec" onclick="document.getElementById('pRun').style.display='none';document.getElementById('pSetup').style.display='block'">New set</button></div>`;
+  document.getElementById("pRun").innerHTML=h;window.scrollTo(0,0);
+}
+
+/* ---------- mistakes view ---------- */
+function renderMistakes(){const ids=Object.keys(S.mistakes);const el=document.getElementById("mList");
+  if(!ids.length){el.innerHTML=`<p>No open mistakes. ${S.mastered?`You've cleared ${S.mastered}. `:""}Do an exam sim or type-the-output mode to find more weak spots.</p>`;return;}
+  el.innerHTML=`<h3 style="margin-top:0">${ids.length} open mistakes</h3>`+ids.map(id=>{const q=QDATA.find(x=>x.id===id);const m=S.mistakes[id];
+    return `<div class="review-item"><span class="pill">${TOPICS[q.t]}</span><span class="pill">missed ${m.misses}×</span><span class="pill">streak ${m.streak}/2</span><div class="qprompt">${q.q||"What is displayed?"}</div>${q.c?codeBlock(q.c,q.s==="ap"):""}</div>`;}).join("");}
+function clearMistakes(){if(confirm("Clear the whole mistake bank?")){S.mistakes={};save();renderMistakes();}}
+
+/* ---------- vocab + flashcards ---------- */
+const VOCAB=[
+["List","An ordered collection of elements.","var pets = [\"cat\", \"dog\"];",1],
+["Element","An individual value in a list that is assigned a unique index.","In [5, 9], 9 is an element",1],
+["Index","A common method for referencing the elements in a list or string using numbers.","App Lab starts at 0; AP starts at 1",1],
+["Data Abstraction","Manage complexity in programs by giving a collection of data a name without referencing the specific details of the representation.","One list `students` instead of student1…student30",1],
+["Iteration","A repetitive portion of an algorithm which repeats a specified number of times or until a given condition is met.","for, while, REPEAT n TIMES, REPEAT UNTIL",1],
+["Infinite Loop","Occurs when the ending condition will never evaluate to true.","while (c != 0) { c = c - 3; } starting at 10",1],
+["Traversal","The process of accessing each item in a list one at a time.","for (var i = 0; i < list.length; i++)",1],
+["Complete traversal","A traversal that visits every element of the list.","i from 0 to length - 1",0],
+["Partial traversal","A traversal that visits only some elements (a different start, end, or step).","i += 2, or starting at i = 1",0],
+["list.length","The number of elements in a list. The last index in App Lab is length - 1.","[4,8,2].length → 3",0],
+["appendItem(list, item)","Adds item to the END of the list. Length +1.","[1,2] → [1,2,9]",0],
+["insertItem(list, index, item)","Puts item at index and shifts later items right. Length +1.","insertItem([1,2,3],1,9) → [1,9,2,3]",0],
+["removeItem(list, index)","Deletes the item at index and shifts later items left. Length −1.","removeItem([1,2,3],1) → [1,3]",0],
+["while loop","Repeats while its condition is TRUE. Checks before each pass, so it may run 0 times.","while (x < 20) { x = x * 3; }",0],
+["for loop","A loop with a counter, a condition, and an update in one line.","for (var i = 0; i < 5; i++)",0],
+["REPEAT n TIMES","AP loop that runs its body exactly n times.","REPEAT 3 TIMES { … }",0],
+["REPEAT UNTIL(condition)","AP loop that checks first and STOPS when the condition becomes TRUE (the opposite of while).","REPEAT UNTIL (count = 3)",0],
+["FOR EACH item IN list","AP traversal: item gets each element in order. Changing item doesn't change the list.","FOR EACH n IN nums { sum ← sum + n }",0],
+["Filter","A traversal that builds a NEW list with only the items that pass a test.","if (age >= 18) appendItem(adults, name)",0],
+["Map","A traversal that changes EVERY element. The length stays the same.","list[i] = list[i] * 2",0],
+["Reduce","A traversal that combines the list into ONE value: sum, average, count, min, max.","sum = sum + list[i]",0],
+["Accumulator","A variable that builds up a result during a loop. Set it up BEFORE the loop.","var sum = 0;",0],
+["Parallel lists","Separate lists where the same index refers to the same item or record.","names[i] and ages[i]",0],
+["getColumn(table, column)","Returns a list of every value in a dataset column, in row order.","getColumn(\"Dogs\", \"Name\")",0],
+["Off-by-one error","A loop runs one time too many or too few, usually from < vs <= or length vs length - 1.","i <= list.length → undefined at the end",0],
+["Out of bounds","Using an index that doesn't exist. App Lab → undefined. AP → error.","list[list.length] in JS",0],
+["Nested loop","A loop inside another loop. The inner loop runs fully on every outer pass.","3 outer × 4 inner = 12",0],
+["MOD / %","The remainder after division. Used for even/odd checks and wrapping.","17 % 5 → 2; i % 2 == 0 means even",0],
+["randomNumber(min, max)","A random integer from min to max, INCLUDING both.","list[randomNumber(0, list.length - 1)]",0],
+["Simulation","Using randomness and repetition to model a real-world event. Results vary from run to run.","Flip a coin 100 times and count heads",0],
+["Concatenation","Joining strings with +. If either side is a string, + glues instead of adding.","\"4\" + 5 → \"45\"",0],
+["Global variable","A variable declared outside every function, so it keeps its value between events.","var reminders = []; at the top",0],
+["Managing complexity","Making programs easier to write, read, and change, often by using lists and functions.","A list handles any number of items",0],
+["Sequencing / Selection / Iteration","The 3 building blocks of algorithms: steps in order / if-else decisions / loops.","—",0]
+];
+function renderVocab(f){f=(f||"").toLowerCase();document.getElementById("vtable").innerHTML=`<tr><th>Term</th><th>Definition</th><th>Example</th></tr>`+VOCAB.filter(v=>(v[0]+v[1]+v[2]).toLowerCase().includes(f)).map(v=>`<tr><td>${esc(v[0])}${v[3]?' <span class="stars">★</span>':""}</td><td>${esc(v[1])}</td><td><code>${esc(v[2])}</code></td></tr>`).join("");}
+document.getElementById("vsearch").oninput=e=>renderVocab(e.target.value);
+
+const DECKS={
+"Official + key vocab":VOCAB.map(v=>({f:v[0],b:v[1]+"<br><br><code>"+esc(v[2])+"</code>"})),
+"App Lab vs AP": [
+{f:"First index?",b:"App Lab: <b>0</b><br>AP: <b>1</b>"},
+{f:"Last index of a list?",b:"App Lab: <code>list.length - 1</code><br>AP: <code>LENGTH(list)</code>"},
+{f:"Index out of range?",b:"App Lab: <code>undefined</code> (keeps running)<br>AP: <b>ERROR</b> (program stops)"},
+{f:"aList ← bList (AP)",b:"aList gets a <b>COPY</b> of bList. Changing bList later doesn't affect aList."},
+{f:"while vs REPEAT UNTIL",b:"while keeps going while the condition is TRUE.<br>REPEAT UNTIL keeps going while it's FALSE and stops when it's TRUE.<br>Both check FIRST."},
+{f:"DISPLAY(x)",b:"Shows x followed by a space (AP's version of console.log)"},
+{f:"a MOD b",b:"The remainder, same as <code>a % b</code>. 17 MOD 5 = 2"},
+{f:"RANDOM(1, 4)",b:"A random integer 1, 2, 3, or 4 (inclusive)"},
+{f:"INSERT(list, 2, x) on [a,b,c]",b:"[a, x, b, c] (AP index 2 = the second spot)"},
+{f:"REMOVE(list, 1) on [a,b,c]",b:"[b, c]. AP index 1 is the FIRST element."},
+{f:"FOR EACH n IN list { n ← 0 }",b:"The list does NOT change. n is only a copy."}],
+"Trap Detector": [
+{f:"<pre class='code js'>a[0] = a[2];\na[2] = a[0];</pre>",b:"NOT a swap. Both end up as the old a[2]. You need a temp variable."},
+{f:"<pre class='code js'>var min = 0;</pre>(for a list of positive numbers)",b:"BUG: nothing is < 0, so the min stays 0. Use <code>min = list[0]</code>."},
+{f:"<pre class='code js'>for (var i = 0; i <= list.length; i++)</pre>",b:"Off-by-one: reads list[length], which is undefined. A sum turns into NaN."},
+{f:"Removing items in a forward for loop",b:"Skips the item that slides into the gap. Go backward instead, or only do i++ when you didn't remove."},
+{f:"<pre class='code js'>\"Total: \" + 3 + 4</pre>",b:"\"Total: 34\". It goes left to right, and once a string is involved, + glues."},
+{f:"<pre class='code js'>while (c != 0) { c = c - 3; } // c=10</pre>",b:"Infinite loop: 10, 7, 4, 1, -2… it never equals 0."},
+{f:"<pre class='code js'>list[randomNumber(1, list.length)]</pre>",b:"Never picks index 0, and can pick index length, which gives undefined."},
+{f:"<pre class='code js'>if (index > list.length) index = 0;</pre>",b:"Wraps too late: index == length shows undefined. Use >=."},
+{f:"<pre class='code js'>var count = 0;</pre> INSIDE the loop",b:"Resets every pass, so it never adds up. Accumulators go BEFORE the loop."},
+{f:"<pre class='code js'>c + 1;</pre>",b:"Does nothing. You need <code>c = c + 1</code> or <code>c++</code>."},
+{f:"<pre class='code js'>if (i % 2 == 0)</pre>",b:"Tests the INDEX, not the value. The value would be <code>list[i] % 2</code>."},
+{f:"Find loop without stopping",b:"Keeps overwriting, so the result is the LAST match, not the first."},
+{f:"best-index loop with >=",b:"Ties move it, so it ends on the LAST tie. With > it keeps the FIRST."},
+{f:"console.log inside the loop braces",b:"Prints on EVERY pass, not just once at the end."},
+{f:"<pre class='code js'>for (var i=0;i&lt;a.length;i++){\n  appendItem(a, a[i]);\n}</pre>",b:"Infinite loop: the list grows every pass, so i never catches up."},
+{f:"getText(\"box\") + 10",b:"getText returns a STRING, so \"5\" + 10 = \"510\". Use getNumber."}],
+"Quick Trace": [
+{f:"<pre class='code js'>for (var i=10; i>0; i-=3)\n  console.log(i);</pre>",b:"10 7 4 1"},
+{f:"<pre class='code js'>var x=1;\nwhile (x<20) x=x*3;</pre> x = ?",b:"27"},
+{f:"<pre class='code js'>[4,8,15,16,23]\nremoveItem(l,1); insertItem(l,2,42);</pre>",b:"[4, 15, 42, 16, 23]"},
+{f:"<pre class='code ap'>count ← 10\nREPEAT UNTIL (count < 4)\n{ count ← count - 3\n  DISPLAY(count) }</pre>",b:"7 4 1"},
+{f:"Nested: outer 1..4, inner 1..i, count++",b:"1+2+3+4 = 10"},
+{f:"<pre class='code js'>var s=\"\";\nfor(var i=0;i<4;i++){\n if(i%2==0) s=s+i;\n else s=i+s;\n}</pre>",b:"\"3102\""},
+{f:"<pre class='code js'>for (var i=0;i<5;i++){}\nconsole.log(i);</pre>",b:"5 (var still exists after the loop)"},
+{f:"<pre class='code ap'>list ← [8,6,4]\nDISPLAY(list[LENGTH(list)])</pre>",b:"4 (valid in AP!)"},
+{f:"Running total: a=[2,3,5]; a[i]=a[i]+a[i-1] for i=1..2",b:"[2, 5, 10]"},
+{f:"<pre class='code js'>[1,2,3,4,5]: i=0; while(i<len){ removeItem(l,i); i++; }</pre>",b:"[2, 4]"}]
+};
+let FC={deck:Object.keys(DECKS)[0],i:0,order:null};
+function fcCards(){let cards=DECKS[FC.deck].map((c,k)=>({...c,k}));const kn=S.cards[FC.deck]||{};if(document.getElementById("onlyUnknown").checked)cards=cards.filter(c=>!kn[c.k]);return cards;}
+function fcRender(){const cards=fcCards();const fc=document.getElementById("fc");fc.classList.remove("flip");
+  if(!FC.order||FC.order.length!==cards.length)FC.order=cards.map((_,i)=>i);
+  if(!cards.length){document.getElementById("fcFront").innerHTML="You know every card in this deck 🎉";document.getElementById("fcBack").innerHTML="";document.getElementById("fcCount").textContent="";return;}
+  FC.i=(FC.i+cards.length)%cards.length;const c=cards[FC.order[FC.i]];
+  document.getElementById("fcFront").innerHTML=c.f;document.getElementById("fcBack").innerHTML=c.b;
+  const kn=S.cards[FC.deck]||{};const known=Object.values(kn).filter(Boolean).length;
+  document.getElementById("fcCount").textContent=`Card ${FC.i+1}/${cards.length} · known ${known}/${DECKS[FC.deck].length}`;}
+function fcMove(d){FC.i+=d;fcRender();}
+function fcMark(k){const cards=fcCards();if(!cards.length)return;const c=cards[FC.order[FC.i]];S.cards[FC.deck]=S.cards[FC.deck]||{};S.cards[FC.deck][c.k]=k;save();FC.order=null;if(!document.getElementById("onlyUnknown").checked)FC.i++;fcRender();}
+function fcShuffle(){FC.order=shuffle(fcCards().map((_,i)=>i));FC.i=0;fcRender();}
+document.getElementById("fc").onclick=()=>document.getElementById("fc").classList.toggle("flip");
+const ds=document.getElementById("deckSel");ds.innerHTML=Object.keys(DECKS).map(d=>`<option>${d}</option>`).join("");ds.onchange=()=>{FC.deck=ds.value;FC.i=0;FC.order=null;fcRender();};
+document.getElementById("onlyUnknown").onchange=()=>{FC.i=0;FC.order=null;fcRender();};
+document.addEventListener("keydown",e=>{if(!document.getElementById("v-cards").classList.contains("on"))return;if(e.key===" "){e.preventDefault();document.getElementById("fc").classList.toggle("flip");}if(e.key==="ArrowRight")fcMove(1);if(e.key==="ArrowLeft")fcMove(-1);if(e.key==="k")fcMark(true);if(e.key==="d")fcMark(false);});
+
+/* ---------- sandbox ---------- */
+const SBEX={
+"Lists: insert/remove shifting":`var nums = [4, 8, 15, 16, 23];
+removeItem(nums, 1);
+console.log(nums);
+insertItem(nums, 2, 42);
+console.log(nums);
+appendItem(nums, nums[0] + nums.length);
+console.log(nums);`,
+"Remove while traversing (bug vs fix)":`var nums = [2, 4, 4, 5, 6];
+for (var i = 0; i < nums.length; i++) {
+  if (nums[i] % 2 == 0) { removeItem(nums, i); }
+}
+console.log("forward: " + nums);
+var b = [2, 4, 4, 5, 6];
+for (var j = b.length - 1; j >= 0; j--) {
+  if (b[j] % 2 == 0) { removeItem(b, j); }
+}
+console.log("backward: " + b);`,
+"Reduce: sum / avg / min / max":`var list = [72, 95, 60, 88];
+var sum = 0;
+var min = list[0];
+var max = list[0];
+for (var i = 0; i < list.length; i++) {
+  sum = sum + list[i];
+  if (list[i] < min) { min = list[i]; }
+  if (list[i] > max) { max = list[i]; }
+}
+console.log("avg " + sum / list.length + " min " + min + " max " + max);`,
+"Filter with parallel lists":`var names = ["Ava", "Ben", "Cy", "Dee"];
+var ages = [17, 15, 18, 16];
+var adults = [];
+for (var i = 0; i < ages.length; i++) {
+  if (ages[i] >= 17) { appendItem(adults, names[i]); }
+}
+console.log(adults);`,
+"Infinite loop detector":`var c = 10;
+while (c != 0) {
+  c = c - 3;
+}
+console.log(c);`,
+"Strings vs numbers":`console.log("4" + "5");
+console.log("Top: " + 90 + 85);
+console.log(90 + 85 + " pts");
+var total = 0;
+var nums = ["3", "4"];
+for (var i = 0; i < nums.length; i++) { total = total + nums[i]; }
+console.log(total);`,
+"Dice simulation":`var rolls = 0;
+var doubles = 0;
+while (doubles < 3) {
+  var d1 = randomNumber(1, 6);
+  var d2 = randomNumber(1, 6);
+  rolls++;
+  if (d1 == d2) { doubles++; }
+}
+console.log("took " + rolls + " rolls");`
+};
+const sbSel=document.getElementById("sbEx");sbSel.innerHTML=`<option value="">Load an example…</option>`+Object.keys(SBEX).map(k=>`<option>${k}</option>`).join("");
+sbSel.onchange=()=>{if(sbSel.value)document.getElementById("sbCode").value=SBEX[sbSel.value];};
+document.getElementById("sbCode").value=SBEX["Lists: insert/remove shifting"];
+document.getElementById("sbCode").addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();const t=e.target,s=t.selectionStart;t.value=t.value.slice(0,s)+"  "+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=s+2;}if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))sbRun();});
+function sbRun(){const out=runJS(document.getElementById("sbCode").value);document.getElementById("sbOut").textContent=out.length?out.join("\n"):"(no output)";}
+function toSandbox(code){document.getElementById("sbCode").value=code;show("sandbox");sbRun();}
+document.querySelectorAll(".try").forEach(b=>b.onclick=()=>toSandbox(b.dataset.code));
+
+/* ---------- LEARN v2 ---------- */
+S.learnDone=S.learnDone||{};S.trapsGot=S.trapsGot||{};
+let curLesson=S.curLesson||LESSONS[0].id;
+const TR={};const CODES=[];
+function renderLearn(){
+  for(const k in TR)delete TR[k];
+  const side=document.getElementById("lside");
+  const doneN=LESSONS.filter(l=>S.learnDone[l.id]).length;
+  side.innerHTML=`<div class="muted" style="font-size:13px;padding:4px 10px 8px">${doneN}/${LESSONS.length} lessons done</div>`+LESSONS.map(l=>`<div class="sl ${l.id===curLesson?"on":""} ${S.learnDone[l.id]?"done":""}" onclick="openLesson('${l.id}')"><span class="snum">${S.learnDone[l.id]?"✓":l.n}</span>${l.title}</div>`).join("");
+  const L=LESSONS.find(x=>x.id===curLesson);const idx=LESSONS.indexOf(L);
+  let h=`<div class="lhero"><span class="tag">${L.tag}</span><h2>${L.n}. ${L.title}</h2><p class="big">${L.big}</p></div>`;
+  L.blocks.forEach((b,k)=>{h+=renderBlock(b,L.id+"_"+k);});
+  const nq=QDATA.filter(q=>q.t===L.topic).length;
+  h+=`<div class="blk"><div class="lfoot"><div class="row">${idx>0?`<button class="btn sec" onclick="openLesson('${LESSONS[idx-1].id}')">← ${LESSONS[idx-1].title}</button>`:""}</div>
+  <div class="row"><button class="btn sec" onclick="toggleDone('${L.id}')">${S.learnDone[L.id]?"✓ Marked done":"Mark lesson done"}</button><button class="btn" onclick="startTopic('${L.topic}')">Practice: ${TOPICS[L.topic]} (${nq} Q)</button>${idx<LESSONS.length-1?`<button class="btn sec" onclick="openLesson('${LESSONS[idx+1].id}')">${LESSONS[idx+1].title} →</button>`:""}</div></div></div>`;
+  document.getElementById("lmain").innerHTML=h;
+  L.blocks.forEach((b,k)=>{if(b.type==="trace")drawTrace(L.id+"_"+k);if(b.type==="listlab")labDraw();});
+}
+function openLesson(id){curLesson=id;S.curLesson=id;save();renderLearn();window.scrollTo(0,0);}
+function toggleDone(id){S.learnDone[id]=!S.learnDone[id];save();renderLearn();}
+function boxes(items,base,cls){return `<div class="boxes">`+items.map((v,i)=>`<div class="bx ${cls&&cls[i]||""}"><span>${esc(fmtVal(v))}</span><i>${i+base}</i></div>`).join("")+`</div>`;}
+function renderBlock(b,id){
+  switch(b.type){
+  case "rules":return `<div class="blk"><h4>Key rules</h4><ol class="rules">${b.items.map(x=>`<li><div>${x}</div></li>`).join("")}</ol></div>`;
+  case "p":return `<div class="blk">${b.html}</div>`;
+  case "listvis":return `<div class="blk"><h4>Picture it</h4><pre class="code ${b.base?"ap":"js"}" style="margin-top:0">${hl(b.title,!!b.base)}</pre>${boxes(b.items,b.base)}<div class="muted" style="font-size:13px">Small numbers = index (${b.base?"AP starts at 1":"App Lab starts at 0"})</div></div>`;
+  case "table":return `<div class="blk"><table class="tbl" style="margin:0"><tr>${b.head.map(x=>`<th>${x}</th>`).join("")}</tr>${b.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  case "code":return `<div class="blk">${b.title?`<h4>${b.title}</h4>`:""}${codeBlock(b.code,b.lang==="ap")}${b.lang!=="ap"&&/console\.log/.test(b.code)?`<button class="try" onclick="toSandbox(CODES[${CODES.push(b.code)-1}])">▶ Run in Sandbox</button>`:""}</div>`;
+  case "compare":return `<div class="blk"><div class="cmp"><div><div class="ct">${b.left.title}</div>${codeBlock(b.left.code,b.left.lang==="ap")}</div><div><div class="ct">${b.right.title}</div>${codeBlock(b.right.code,b.right.lang==="ap")}</div></div></div>`;
+  case "warn":return `<div class="trap">⚠️ ${b.html}${b.mistake?`<span class="warnlink" onclick="gotoTrap('${b.mistake}')">See this trap →</span>`:""}</div>`;
+  case "anatomy":return `<div class="blk"><h4>Anatomy</h4>${codeBlock(b.code,false)}<div class="parts">${b.parts.map(p=>`<div><code>${esc(p[0])}</code><span>${p[1]}</span></div>`).join("")}</div></div>`;
+  case "aptrace":return `<div class="blk"><h4>${b.title}</h4><div class="cmp"><div>${codeBlock(b.code,true)}</div><div><table class="tbl"><tr><th>Step</th><th>State</th><th>Note</th></tr>${b.rows.map(r=>`<tr><td>${r[0]}</td><td><code>${esc(r[1])}</code></td><td>${r[2]}</td></tr>`).join("")}</table></div></div></div>`;
+  case "steps":return `<div class="blk"><div class="stepsx">${b.items.map(s=>`<div><b>${s[0]}</b><br><span class="muted">${s[1]}</span></div>`).join("")}</div></div>`;
+  case "check":return `<div class="blk chk-q" id="${id}"><h4>Check yourself</h4><div style="margin-bottom:4px;${/[;←{]/.test(b.q)?"font-family:Consolas,monospace;background:var(--code);padding:10px 12px;border-radius:8px;font-size:14.5px":""}">${esc(b.q)}</div>${b.opts.map((o,k)=>({o,k})).sort(()=>Math.random()-.5).map(x=>`<button class="copt" onclick="lcheck('${id}',${x.k},${b.a},this)">${esc(x.o)}</button>`).join("")}<div class="ce">${esc(b.e)}</div></div>`;
+  case "trace":TR[id]={b,i:0};return `<div class="blk"><h4>${b.title}</h4><div class="trace"><div><div class="tcode" id="tc_${id}"></div><div class="tctl"><button onclick="tstep('${id}',-99)">⏮</button><button onclick="tstep('${id}',-1)">◀ Back</button><button onclick="tstep('${id}',1)" style="border-color:var(--acc)">Step ▶</button><button onclick="tstep('${id}',99)">⏭</button><span class="muted" id="tn_${id}" style="font-size:13px"></span></div></div><div class="tvars"><div id="tv_${id}"></div><div class="muted" style="font-size:12px;margin-top:6px">Console</div><div class="tout" id="to_${id}"></div><div class="tnote" id="tno_${id}"></div></div></div></div>`;
+  case "listlab":return `<div class="blk"><h4>List Lab: try the functions yourself</h4><div class="lab-ctl"><select id="labMode" onchange="labReset()"><option value="0">App Lab (index starts 0)</option><option value="1">AP Pseudocode (index starts 1)</option></select>
+<select id="labOp"><option value="append">append</option><option value="insert">insert</option><option value="remove">remove</option><option value="set">list[i] = value</option></select>
+index <input id="labI" type="text" value="1"> value <input id="labV" type="text" value="99"><button class="btn" onclick="labRun()">Run</button><button class="btn sec" onclick="labReset()">Reset</button></div>
+<div class="lab-msg" id="labMsg">Pick an operation and hit Run.</div><div class="muted" style="font-size:13px">Before</div><div id="labBefore"></div><div class="muted" style="font-size:13px">After</div><div id="labAfter"></div>
+<div class="legend"><span><b style="background:var(--good)"></b>new</span><span><b style="background:var(--warn)"></b>shifted (index changed)</span><span><b style="background:var(--bad)"></b>removed</span><span><b style="background:#82aaff"></b>replaced</span></div></div>`;
+  }return "";
+}
+function lcheck(id,k,a,btn){const box=document.getElementById(id);if(box.dataset.done)return;box.dataset.done=1;box.querySelectorAll(".copt").forEach(b=>{const kk=+b.getAttribute("onclick").match(/,(\d+),/)[1];if(kk===a)b.classList.add("right");});if(k!==a)btn.classList.add("wrong");const ce=box.querySelector(".ce");ce.style.display="block";ce.innerHTML=(k===a?"✅ ":"❌ ")+ce.innerHTML;}
+function drawTrace(id){const t=TR[id],b=t.b,s=b.steps[t.i],prev=t.i>0?b.steps[t.i-1]:null;
+  document.getElementById("tc_"+id).innerHTML=b.code.split("\n").map((ln,i)=>`<div class="${i===s.l?"cur":""}"><span class="ln">${i+1}</span>${hl(ln,false)}</div>`).join("");
+  document.getElementById("tv_"+id).innerHTML=`<table>${b.vars.map((v,k)=>`<tr><td>${esc(v)}</td><td class="${prev&&prev.v[k]!==s.v[k]?"chg":""}">${esc(s.v[k])}</td></tr>`).join("")}</table>`;
+  document.getElementById("to_"+id).textContent=s.o.join("\n");
+  document.getElementById("tno_"+id).innerHTML=(b.notes&&b.notes[s.l])?"💡 "+b.notes[s.l]:`<span class="muted">${/^\s*(for|while)\b/.test(b.code.split("\n")[s.l])?"Loop condition is TRUE, so the body runs.":/^\s*if\b/.test(b.code.split("\n")[s.l])?"About to check this if condition.":"Line "+(s.l+1)+" just ran."} Changed values are highlighted.</span>`;
+  document.getElementById("tn_"+id).textContent=`step ${t.i+1}/${b.steps.length}`;}
+function tstep(id,d){const t=TR[id];t.i=Math.max(0,Math.min(t.b.steps.length-1,t.i+d));drawTrace(id);}
+let LAB={list:[10,20,30,40]};
+function labBase(){return +document.getElementById("labMode").value;}
+function labDraw(before,bcls,acls){document.getElementById("labBefore").innerHTML=boxes(before||LAB.list,labBase(),bcls);document.getElementById("labAfter").innerHTML=before?boxes(LAB.list,labBase(),acls):'<span class="muted">—</span>';}
+function labReset(){LAB.list=[10,20,30,40];document.getElementById("labMsg").textContent="Reset to [10, 20, 30, 40].";labDraw();}
+function labRun(){const base=labBase(),ap=base===1,op=document.getElementById("labOp").value;let iv=document.getElementById("labI").value.trim(),vv=document.getElementById("labV").value.trim();
+  const i=parseInt(iv,10);const val=isNaN(+vv)||vv===""?vv:+vv;const before=LAB.list.slice();const n=before.length;const ri=i-base;let code="",err="";
+  const vs=typeof val==="string"?'"'+val+'"':val;
+  if(op==="append"){code=ap?`APPEND(list, ${vs})`:`appendItem(list, ${vs});`;LAB.list.push(val);labDraw(before,[],LAB.list.map((_,k)=>k===n?"new":""));}
+  else{ if(isNaN(i)){document.getElementById("labMsg").textContent="Type an index number.";return;}
+    if(op==="insert"){code=ap?`INSERT(list, ${i}, ${vs})`:`insertItem(list, ${i}, ${vs});`;if(ri<0||ri>(ap?n-1:n)){err=ap?"ERROR: index out of range (AP valid: 1 to LENGTH)":"Index out of range: insertItem needs 0 to list.length";}else{LAB.list.splice(ri,0,val);labDraw(before,before.map((_,k)=>k>=ri?"shift":""),LAB.list.map((_,k)=>k===ri?"new":k>ri?"shift":""));}}
+    if(op==="remove"){code=ap?`REMOVE(list, ${i})`:`removeItem(list, ${i});`;if(ri<0||ri>=n){err=ap?"ERROR: index out of range, program stops":"Index out of range: there is no element at "+i;}else{LAB.list.splice(ri,1);labDraw(before,before.map((_,k)=>k===ri?"gone":k>ri?"shift":""),LAB.list.map((_,k)=>k>=ri?"shift":""));}}
+    if(op==="set"){code=ap?`list[${i}] ← ${vs}`:`list[${i}] = ${vs};`;if(ri<0||ri>=n){err=ap?"ERROR: index out of range":(ri===n?"(App Lab allows this: it adds at the end)":"Index out of range");if(!ap&&ri===n){LAB.list[ri]=val;labDraw(before,[],LAB.list.map((_,k)=>k===ri?"new":""));err="";}}else{LAB.list[ri]=val;labDraw(before,before.map((_,k)=>k===ri?"chg":""),LAB.list.map((_,k)=>k===ri?"chg":""));}}
+  }
+  document.getElementById("labMsg").innerHTML=esc(code)+(err?` <span style="color:var(--bad)">→ ${esc(err)}</span>`:` → length ${LAB.list.length}`);}
+
+/* ---------- COMMON MISTAKES ---------- */
+let mcat="All";
+function qidx(i){return QDATA[i];}
+function renderCommon(){const cats=["All",...new Set(MISTAKES.map(m=>m.cat))];
+  document.getElementById("mchips").innerHTML=cats.map(c=>`<button class="chip ${c===mcat?"on":""}" onclick="mcat='${c}';renderCommon()">${c}${c==="All"?"":" ("+MISTAKES.filter(m=>m.cat===c).length+")"}</button>`).join("");
+  const got=Object.values(S.trapsGot).filter(Boolean).length;document.getElementById("mgotit").textContent=`${got}/${MISTAKES.length} traps marked "got it"`;
+  document.getElementById("mgrid").innerHTML=MISTAKES.map((m,i)=>({m,i})).filter(x=>mcat==="All"||x.m.cat===mcat).map(({m,i})=>{
+    const qs=m.qids.filter(k=>QDATA[k]);const acc=qs.reduce((a,k)=>{const s=S.stats[QDATA[k].id];if(s){a.c+=s.c;a.w+=s.w;}return a;},{c:0,w:0});
+    return `<div class="mcard" id="trap-${m.id}"><div class="row" style="justify-content:space-between"><h3><span class="mnum">#${i+1}</span>${m.title}</h3><span class="pill">${m.cat}</span></div>
+    <div class="mthink">The trap: ${esc(m.think)}</div>${codeBlock(m.code,m.lang==="ap")}
+    <div class="mres"><div class="w"><small>❌ What people pick</small>${esc(m.wrong)}</div><div class="r" id="rv-${m.id}" style="filter:blur(6px);cursor:pointer" onclick="this.style.filter='none';document.getElementById('why-${m.id}').style.display='block'" title="Click to reveal"><small>✅ Actual answer (click to reveal)</small>${esc(m.right)}</div></div>
+    <div id="why-${m.id}" style="display:none"><p style="margin:6px 0"><b>Why:</b> ${esc(m.why)}</p><div class="mrule"><b>Rule:</b> ${esc(m.rule)}</div></div><div class="muted" style="font-size:13px;margin-bottom:8px">Predict the output first, then click the green box to check and see why.</div>
+    <div class="row"><button class="btn" onclick="drillTrap('${m.id}')">Drill ${qs.length} questions with this trap</button>${m.lang==="js"&&/console\.log/.test(m.code)?`<button class="btn sec" onclick="toSandbox(MISTAKES[${i}].code)">▶ Run it</button>`:""}<label class="chk"><input type="checkbox" ${S.trapsGot[m.id]?"checked":""} onchange="S.trapsGot['${m.id}']=this.checked;save();renderCommon()"> Got it</label><span class="muted" style="font-size:13px">${acc.c+acc.w?`your accuracy on these: ${Math.round(100*acc.c/(acc.c+acc.w))}%`:"not practiced yet"}</span></div></div>`;}).join("");}
+function drillTrap(id){const m=MISTAKES.find(x=>x.id===id);start(shuffle(m.qids.map(qidx).filter(Boolean)),{title:"Trap: "+m.title});}
+function drillAllTraps(){const ids=[...new Set(MISTAKES.flatMap(m=>m.qids))];start(shuffle(ids.map(qidx).filter(Boolean)).slice(0,25),{title:"Trap Drill"});}
+function gotoTrap(id){show("common");mcat="All";renderCommon();const el=document.getElementById("trap-"+id);if(el){el.scrollIntoView({behavior:"smooth"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800);}}
+const Q2TRAP={};MISTAKES.forEach(m=>m.qids.forEach(k=>{if(QDATA[k])Q2TRAP[QDATA[k].id]=Q2TRAP[QDATA[k].id]||m;}));
+
+/* keyboard for practice */
+document.addEventListener("keydown",e=>{if(!document.getElementById("v-practice").classList.contains("on")||!P||document.getElementById("pRun").style.display==="none")return;if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;
+  if(/^[1-4]$/.test(e.key)&&!P.checked){const pos=+e.key-1;if(P.order&&P.order[pos]!==undefined)pick(P.order[pos]);}
+  if(e.key==="Enter"){e.preventDefault();check();}});
+
+/* ---------- init ---------- */
+buildTopicChecks();renderVocab();updateBadge();renderHome();
+</script>
+</body>
+</html>
