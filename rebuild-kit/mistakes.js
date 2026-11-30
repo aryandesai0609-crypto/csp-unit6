@@ -267,3 +267,128 @@ why:"When index equals list.length, > is false, so it doesn't wrap and list[leng
 rule:"Wrap with index >= list.length (or % list.length). After a delete, clamp the index to length − 1.",
 qids:[149,150,170,172,152]}
 ];
+
+
+MISTAKES.push(
+{id:"apcopy",cat:"AP Pseudocode",title:"AP list assignment makes a COPY",
+think:"\"yourList ← myList makes them the same list, so changing one changes the other.\"",lang:"ap",code:`yourList ← [5, 6]
+myList ← [1, 2]
+yourList ← myList
+APPEND(myList, 3)
+DISPLAY(yourList)`,
+wrong:"[1, 2, 3]",right:"[1, 2]",
+why:"The AP Reference Sheet says aList ← bList assigns a COPY. After the copy, the two lists are separate.",
+rule:"On the AP exam, ← always copies. Only App Lab's = shares a list.",
+qfind:{t:["aptrace","apalgo","apdata"],re:"copy"}},
+
+{id:"aprotate",cat:"AP Robot",title:"Turning relative to the screen instead of the robot",
+think:"\"ROTATE_LEFT always points the robot toward the left side of the screen.\"",lang:"ap",code:`// robot starts facing DOWN
+ROTATE_LEFT()
+MOVE_FORWARD()`,
+wrong:"moves one square left",right:"moves one square RIGHT",
+why:"Left is from the robot's view. A robot facing down that turns left now faces the screen's right side.",
+rule:"Write the facing (↑ → ↓ ←) after every turn. Rotate the paper if you need to.",
+qfind:{t:["aprobot"],re:"ROTATE"}},
+
+{id:"apwall",cat:"AP Robot",title:"Forgetting that a bad move stops the program",
+think:"\"It hits the wall, then the rest of the code still runs.\"",lang:"ap",code:`// 3x3 grid, robot bottom-left facing up
+REPEAT 3 TIMES
+{
+  MOVE_FORWARD()
+}
+ROTATE_RIGHT()
+MOVE_FORWARD()`,
+wrong:"ends in the top row, one square right",right:"the program stops at the top edge",
+why:"From the bottom row there are only 2 moves up. The 3rd MOVE_FORWARD would leave the grid, so the robot stays and the program terminates.",
+rule:"Count squares BEFORE you move. A plan that touches a black square or the edge is wrong.",
+qfind:{t:["aprobot"],re:"wall|black|edge|off the grid|terminat"}},
+
+{id:"apuntil",cat:"AP Pseudocode",title:"REPEAT UNTIL that skips its stop value",
+think:"\"j counts up, so it eventually hits 6.\"",lang:"ap",code:`j ← 1
+REPEAT UNTIL (j = 6)
+{
+  j ← j + 2
+}`,
+wrong:"stops when j = 7",right:"infinite loop",
+why:"j goes 1, 3, 5, 7, 9… and is never exactly 6, so the condition never becomes true.",
+rule:"For = stop conditions, list the values the variable actually takes. Is the stop value in that list?",
+qfind:{t:["apalgo","aptrace"],re:"infinite"}},
+
+{id:"apuntilcheck",cat:"AP Pseudocode",title:"Treating REPEAT UNTIL like while",
+think:"\"REPEAT UNTIL (x > 5) keeps going while x > 5.\"",lang:"ap",code:`x ← 0
+result ← 0
+REPEAT UNTIL (x > 3)
+{
+  result ← result + x
+  x ← x + 1
+}
+DISPLAY(result)`,
+wrong:"0 (the loop never runs)",right:"6",
+why:"REPEAT UNTIL runs while the condition is FALSE and stops when it's TRUE. It adds 0+1+2+3 = 6, then x is 4 and it stops.",
+rule:"Read REPEAT UNTIL (c) as \"keep going while NOT c.\" It checks before each pass.",
+qfind:{t:["apalgo","aptrace"],re:"REPEAT UNTIL"}},
+
+{id:"apmaxinit",cat:"AP Algorithms",title:"Starting max at -1 or 0",
+think:"\"Set max to -1 so any number beats it.\"",lang:"ap",code:`list ← [-5, -9, -2]
+max ← -1
+FOR EACH v IN list
+{
+  IF (v > max)
+  {
+    max ← v
+  }
+}
+DISPLAY(max)`,
+wrong:"-2",right:"-1",
+why:"No value is bigger than -1, so max never changes. The answer isn't even in the list.",
+rule:"Start max/min at the FIRST element of the list. Then it works for every list.",
+qfind:{t:["apalgo","aptrace"],re:"max|largest|min|smallest"}},
+
+{id:"aptestcase",cat:"AP Algorithms",title:"Trusting one passing test case",
+think:"\"It gave the right answer for my test, so it works.\"",lang:"ap",code:`numList ← [0, 3, 4]
+sum ← numList[1]
+FOR EACH value IN numList
+{
+  sum ← sum + value
+}
+DISPLAY(sum)`,
+wrong:"the program works",right:"one test isn't enough",
+why:"It displays 7 (right) only because the first value is 0. With [2, 3, 4] it shows 11 instead of 9.",
+rule:"One test can show a bug, but it can't prove there isn't one. Try to break it: the first value, the last value, negatives, a tie.",
+qfind:{t:["apalgo","apdata","aptrace"],re:"test case|conclusion|tested"}},
+
+{id:"apnested",cat:"AP Algorithms",title:"Adding instead of multiplying nested loops",
+think:"\"REPEAT 3 TIMES around REPEAT y TIMES runs y + 3 times.\"",lang:"ap",code:`result ← 0
+REPEAT 3 TIMES
+{
+  REPEAT 4 TIMES
+  {
+    result ← result + 1
+  }
+}
+DISPLAY(result)`,
+wrong:"7",right:"12",
+why:"The inner loop runs completely (4 times) on each of the 3 outer passes: 3 × 4 = 12.",
+rule:"Nested loops multiply. If the inner count changes each pass, add up the passes one by one.",
+qfind:{t:["apalgo","aptrace","aprobot"],re:"REPEAT \\w+ TIMES[\\s\\S]*REPEAT \\w+ TIMES"}},
+
+{id:"aproman",cat:"AP Question Types",title:"Rushing I / II / III questions",
+think:"\"I and II look right, so I'll pick 'I and II only' without checking III.\"",lang:"ap",code:`// Which data is needed?
+// I.   each member's allergies   ✓ needed
+// II.  the organizer's location  ✓ needed
+// III. everyone's contact lists  ✗ not needed`,
+wrong:"I, II, and III",right:"I and II only",
+why:"Judge every statement on its own. III sounds related but the app doesn't need it to do its job.",
+rule:"Mark T/F next to each Roman numeral first, THEN match it to an option.",
+qfind:{t:["apdata","apalgo","aptrace","aprobot"],re:"\\bII\\b"}},
+
+{id:"apselect2",cat:"AP Question Types",title:"Stopping after the first right answer in Select Two",
+think:"\"Found one that works, now pick the one that looks most similar.\"",lang:"ap",code:`// Select TWO answers.
+// Both must be right to earn the point.
+// Judge each option alone:
+//   works?  yes / no / yes / no`,
+wrong:"pick 2 that look alike",right:"test every option separately",
+why:"The two right answers often look DIFFERENT, like a nested loop and one long loop. There's no partial credit.",
+rule:"Treat a Select Two question like 4 true/false questions.",
+qfind:{multi:1,t:["aprobot","apalgo","aptrace","apdata"]}}
+);

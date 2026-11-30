@@ -10,6 +10,9 @@ const D = __dirname;
 const read = f => fs.readFileSync(path.join(D, f), "utf8");
 const exists = f => fs.existsSync(path.join(D, f));
 
+// ---------- AP pseudocode interpreter ----------
+const APL = new Function(read("apl.js") + "; return APL;")();
+
 // ---------- load questions ----------
 const Q = [];
 for (let n = 1; n <= 9; n++) {
@@ -43,11 +46,38 @@ const matches = (res, opt) => {
   return norm(res) === norm(opt);
 };
 
+// ---------- AP-style checker (runs the AP code that is SHOWN to the student) ----------
+function apResultText(r) { if (r.kind === "INFINITE") return "INFINITE"; if (r.kind) return "ERROR"; return r.text; }
+function subMissing(code, opt) { return code.replace(/<MISSING[^>]*>/, opt); }
+function atGoal(r, q) { if (r.kind) return false; const w = r.world; const g = q.goal || q.grid.goal; if (!g) return false; if (w.r !== g[0] || w.c !== g[1]) return false; if (g[2] && w.d !== g[2]) return false; return true; }
+function apCheck(q, idx) {
+  const ans = (Array.isArray(q.a) ? q.a : [q.a]).slice().sort();
+  let good = null, detail = "";
+  const hasMissing = q.c && /<MISSING/.test(q.c);
+  const codeFor = opt => hasMissing ? subMissing(q.c, opt) : opt;
+  if (q.og) { // stem code, options are robot end positions
+    const r = APL.run(q.c, { grid: q.grid, vars: q.vars });
+    if (r.kind) { good = []; detail = r.err; }
+    else { const w = r.world; good = q.og.map((g, k) => (g[0] === w.r && g[1] === w.c && (!g[2] || g[2] === w.d)) ? k : -1).filter(k => k >= 0); detail = `robot ends at row ${w.r}, col ${w.c}, facing ${w.d}`; }
+  } else if (q.grid && (q.codeOpts || hasMissing)) { // options are code; which reach the goal
+    good = []; q.o.forEach((o, k) => { const r = APL.run(codeFor(q.ocode ? q.ocode[k] : o), { grid: q.grid, vars: q.vars }); if (atGoal(r, q)) good.push(k); detail += `[${k}: ${r.kind ? r.kind : r.world.r + "," + r.world.c + r.world.d}] `; });
+  } else if (q.cases) { // options are code (or fill MISSING); must pass every case
+    good = []; q.o.forEach((o, k) => { const src = codeFor(q.ocode ? q.ocode[k] : o); const ok = q.cases.every(cs => { const r = APL.run(src, { vars: JSON.parse(JSON.stringify(cs.vars || {})) }); const got = apResultText(r); return got === cs.expect || norm(got) === norm(cs.expect); }); if (ok) good.push(k); });
+  } else if (q.out && q.c) {
+    const r = APL.run(q.c, { vars: q.vars });
+    const res = apResultText(r);
+    good = q.o.map((o, k) => matches(res, o) ? k : -1).filter(k => k >= 0); detail = `printed "${res}" ${r.err || ""}`;
+  } else return false;
+  if (JSON.stringify(good.sort()) !== JSON.stringify(ans)) problems.push(`#${idx} (${q.t}): working options = ${JSON.stringify(good)}, answer key = ${JSON.stringify(ans)}  ${detail}`);
+  return true;
+}
+
 // ---------- verify answer keys ----------
 let checked = 0; const problems = [];
 Q.forEach((q, idx) => {
   const ans = Array.isArray(q.a) ? q.a : [q.a];
-  if (q.nocheck) return; // hand-verified (output differs only by spacing, or answer is a count)
+  if (q.nocheck) return;
+  if (q.ap && q.s === "ap" && !q.js) { if (apCheck(q, idx)) checked++; return; } // hand-verified (output differs only by spacing, or answer is a count)
   if (q.vo && q.vo.custom) { checked++; const r = runCode(q.vo.custom); if (norm(r) !== norm(q.vo.expect)) problems.push(`#${idx}: custom check got "${r}", expected "${q.vo.expect}"`); return; }
   if (q.vo && q.vo.setup !== undefined && !q.vo.expr) {
     checked++; const good = [];
@@ -91,14 +121,21 @@ function makeTrace(code, vars) {
 const LESSONS = new Function(read("learn.js") + "; return LESSONS;")();
 for (const les of LESSONS) for (const b of les.blocks) if (b.type === "trace") b.steps = makeTrace(b.code, b.vars);
 const MISTAKES = new Function(read("mistakes.js") + "; return MISTAKES;")();
+MISTAKES.forEach(m => { if (m.qfind) { const f = m.qfind; const re = f.re ? new RegExp(f.re, "i") : null; m.qids = []; Q.forEach((q, i) => { if (f.t && !f.t.includes(q.t)) return; if (f.multi && !q.multi) return; if (re && !re.test([q.q, q.c, (q.o || []).join(" "), q.e].join(" "))) return; m.qids.push(i); }); m.qids = m.qids.slice(0, 25); delete m.qfind; } });
+const emptyTraps = MISTAKES.filter(m => !m.qids.length).map(m => m.id); if (emptyTraps.length) console.log("Traps with no questions yet: " + emptyTraps.join(", "));
 
 // ---------- build ----------
-const slim = Q.map(q => { const o = { t: q.t, d: q.d, s: q.s, o: q.o, a: q.a, e: q.e }; if (q.q) o.q = q.q.replace(/<MISSING>/g, "&lt;MISSING&gt;"); if (q.c) o.c = q.c; if (q.out) o.out = 1; if (q.multi) o.multi = 1; if (q.codeOpts) o.codeOpts = 1; return o; });
+const slim = Q.map(q => { const o = { t: q.t, d: q.d, s: q.s, o: q.o, a: q.a, e: q.e }; if (q.q) o.q = q.q.replace(/<MISSING>/g, "&lt;MISSING&gt;"); if (q.c) o.c = q.c; if (q.out) o.out = 1; if (q.multi) o.multi = 1; if (q.codeOpts) o.codeOpts = 1;
+  ["ap", "pre", "grid", "og", "fig", "ofig", "blk", "fixed", "vars"].forEach(k => { if (q[k] !== undefined) o[k] = q[k]; });
+  if (q.ap && q.grid && q.goal) o.grid = Object.assign({}, q.grid, { goal: q.goal });
+  return o; });
 const j = x => JSON.stringify(x).replace(/<\//g, "<\\/");
-const html = read("template.html").replace("__QDATA__", () => j(slim)).replace("__LESSONS__", () => j(LESSONS)).replace("__MISTAKES__", () => j(MISTAKES));
+const html = read("template.html").replace("__APL__", () => read("apl.js")).replace("__QDATA__", () => j(slim)).replace("__LESSONS__", () => j(LESSONS)).replace("__MISTAKES__", () => j(MISTAKES));
 fs.writeFileSync(path.join(D, "index.html"), html);
 
 console.log(`Built index.html: ${slim.length} questions, ${LESSONS.length} lessons, ${MISTAKES.length} traps (${Math.round(html.length / 1024)} KB)`);
 console.log(`Answer keys auto-checked: ${checked}`);
+const apN = Q.filter(q => q.ap).length; console.log(`AP-style questions: ${apN}`);
+const miss = []; Q.forEach((q, i) => { if (!q.o || q.a === undefined || !q.e || !q.t || !q.d || !q.s) miss.push(i); if (q.multi && (!Array.isArray(q.a) || q.a.length !== 2)) miss.push(i + "(multi)"); }); if (miss.length) console.log("MALFORMED questions: " + miss.join(", "));
 if (problems.length) { console.log("\nCHECK THESE (possible wrong answer keys):"); problems.forEach(p => console.log("  " + p)); }
 else console.log("All checked answer keys are correct.");

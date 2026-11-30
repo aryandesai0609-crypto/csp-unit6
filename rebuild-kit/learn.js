@@ -328,3 +328,122 @@ blocks:[
 ["Sanity check","Plug your answer back in. Does it make sense? Is it one of the obvious traps?"]]}
 ]}
 ];
+
+
+LESSONS.push(
+{id:"aprobot",n:12,title:"AP: Robot Grid Questions",tag:"AP exam · 7 of the 37 review questions",topic:"aprobot",
+big:"The AP robot is a triangle on a grid. The point of the triangle is the way it faces. Every command is RELATIVE to the robot, not to your screen.",
+blocks:[
+{type:"rules",items:[
+"<code>MOVE_FORWARD()</code> moves exactly ONE square in the direction the robot is facing.",
+"<code>ROTATE_LEFT()</code> / <code>ROTATE_RIGHT()</code> turn the robot 90° <b>in place</b>. It doesn't move. Left/right is from the ROBOT's point of view: a robot facing down that turns left ends up facing the screen's right.",
+"If a move would go off the grid or into a black square, the robot stays put and <b>the program stops</b>. So an option that ever bumps a wall is wrong, even if the rest looks right.",
+"<code>CAN_MOVE(left)</code> asks: is the square to the robot's left open? It doesn't move or turn the robot.",
+"On \"which code gets to the gray square\" questions, it only matters where the robot ENDS (and its facing, if the question says so)."]},
+{type:"apdemo",title:"Staircase: trace one pass, then multiply",grid:{r:5,c:5,bot:[4,0,"E"],goal:[1,3]},code:`REPEAT 3 TIMES
+{
+  MOVE_FORWARD()
+  ROTATE_LEFT()
+  MOVE_FORWARD()
+  ROTATE_RIGHT()
+}`,blk:1,note:"One pass = right 1, up 1, and the robot is back to facing right. 3 passes = right 3, up 3. Hit Run to watch it."},
+{type:"steps",items:[
+["Write the state","Keep a tiny note like (row 4, col 0, →). Update it after EVERY line. Never do turns in your head."],
+["One pass first","For REPEAT n TIMES, trace ONE pass and write the net change (like +1 right, +1 up, same facing). Then multiply."],
+["Watch the facing at the end of a pass","If a pass ends facing a different way, the next pass goes a different direction. Square paths come from 4 passes of MOVE + ROTATE."],
+["Kill options fast","Check where the first move or turn goes. Most wrong options bump a wall or turn the wrong way right away."],
+["Select-two robot questions","Two different-looking codes can BOTH work, like nested REPEATs vs one long loop. Test every option."]]},
+{type:"warn",html:"Robot facing <b>down</b> (▼) + <code>ROTATE_LEFT()</code> = facing <b>right</b> on your screen. Turn your head (or the paper) so you're looking the way the robot faces."},
+{type:"apdemo",title:"Walls stop the program",grid:{r:3,c:5,bot:[2,0,"N"],goal:[0,4],walls:[[1,1],[1,2],[1,3]]},code:`MOVE_FORWARD()
+MOVE_FORWARD()
+ROTATE_RIGHT()
+REPEAT 4 TIMES
+{
+  MOVE_FORWARD()
+}`,note:"The top row is open, so this works. Change the first line to ROTATE_RIGHT() and run it again: the robot hits a black square, and the program STOPS."},
+{type:"check",q:"Robot facing up (N). ROTATE_RIGHT() ROTATE_RIGHT() ROTATE_LEFT(). Which way does it face?",opts:["Right (E)","Left (W)","Down (S)","Up (N)"],a:0,e:"Right, right = facing down. Then left from down = facing right (E)."},
+{type:"check",q:"Facing right. REPEAT 4 TIMES { MOVE_FORWARD() ROTATE_RIGHT() } Where does the robot end?",opts:["Back on its starting square, facing right","One square right of the start","Two squares down","It hits a wall no matter what"],a:0,e:"Four sides of a 1×1 square bring it back home, and four right turns = 360°."}
+]},
+
+{id:"apblocks",n:13,title:"AP: Reading Text & Block Code",tag:"AP exam · Reference Sheet",topic:"aptrace",
+big:"The AP exam shows code in TEXT form (← and braces) and in BLOCK form (gray rounded boxes). They mean the same thing. Learn the few rules that are different from App Lab.",
+blocks:[
+{type:"rules",items:[
+"<b>Lists start at index 1.</b> <code>list[LENGTH(list)]</code> is the last element. An index of 0 or LENGTH + 1 is an <b>ERROR</b> and the program stops.",
+"<code>aList ← bList</code> gives aList a <b>COPY</b>. Changing bList afterward does NOT change aList. (App Lab is different, but on the AP exam always use the copy rule.)",
+"<code>REPEAT UNTIL (condition)</code> checks BEFORE each pass and stops as soon as the condition is <b>true</b>. If it never becomes true, it's an infinite loop.",
+"<code>DISPLAY(x)</code> shows x followed by a space, so DISPLAYs inside a loop print on one line: <code>1 3 5</code>.",
+"<code>FOR EACH item IN list</code>: item is a COPY of each element, first to last. Changing item doesn't change the list.",
+"Blocks: a gray box with a header (REPEAT, IF, FOR EACH) holds a white box of statements. The small boxes are arguments, like <code>DISPLAY [x]</code>."]},
+{type:"apdemo",title:"Same code, block form (click Text/Block to switch)",blk:1,code:`yourList ← [4, 8]
+myList ← [1, 2, 3]
+yourList ← myList
+APPEND(myList, 9)
+DISPLAY(yourList)
+DISPLAY(myList)`,note:"yourList got a COPY of [1, 2, 3], so APPEND to myList doesn't touch it. Output: [1, 2, 3] [1, 2, 3, 9]."},
+{type:"table",head:["","App Lab (JavaScript)","AP pseudocode"],rows:[
+["First index","0","<b>1</b>"],["Bad index","undefined, keeps going","<b>ERROR</b>, the program stops"],["Assign a list","<code>a = b</code> (same list)","<code>a ← b</code> (<b>copy</b>)"],["Loop with a condition","while: runs while TRUE","REPEAT UNTIL: runs until TRUE"],["Add to the end","appendItem(l, v)","APPEND(l, v)"],["Insert / remove","insertItem / removeItem","INSERT(l, i, v) / REMOVE(l, i)"],["Remainder","%","MOD"],["Random","randomNumber(a, b)","RANDOM(a, b)"]]},
+{type:"apdemo",title:"Nested REPEAT = multiply",blk:1,code:`result ← 0
+REPEAT 4 TIMES
+{
+  REPEAT 3 TIMES
+  {
+    result ← result + 2
+  }
+}
+DISPLAY(result)`,note:"The inner loop adds 2 three times (+6) on each of 4 outer passes, so 4 × 3 × 2 = 24. With REPEAT y TIMES inside REPEAT 3 TIMES adding 1, the answer is 3y."},
+{type:"check",q:"list ← [7, 2, 9]  INSERT(list, 3, 5)  REMOVE(list, 1)  DISPLAY(list)",opts:["[2, 5, 9]","[7, 2, 5]","[2, 9, 5]","Error"],a:0,e:"INSERT at 3 → [7, 2, 5, 9]. REMOVE index 1 (the FIRST element) → [2, 5, 9]."},
+{type:"check",q:"x ← 1  REPEAT UNTIL (x > 20) { x ← x * 3 }  DISPLAY(x)",opts:["27","9","20","81"],a:0,e:"1 → 3 → 9 → 27. Each time it checks first: 3 > 20? no. 9? no. 27 > 20? yes, so it stops and shows 27."}
+]},
+
+{id:"apalgo",n:14,title:"AP: Algorithms as Steps & Flowcharts",tag:"AP exam · algorithm questions",topic:"apalgo",
+big:"Lots of AP questions have no code at all. They give you an algorithm as numbered steps or a flowchart and ask if it works. Treat it like code: run it on a tiny example.",
+blocks:[
+{type:"rules",items:[
+"<b>Run it on a tiny example.</b> Make up a 2-4 item list and follow the steps EXACTLY as written, especially \"repeat steps 2 and 3 until …\".",
+"<b>Starting values break algorithms.</b> Setting max to −1 (or 0) fails when every value is smaller than that. Starting from the FIRST element always works.",
+"<b>Two algorithms can both be right.</b> Different approaches (one card passed around vs pairs adding up) can give the same answer. Don't assume one must be wrong.",
+"<b>Stopping conditions:</b> if the variable can skip past the stop value (like going 1, 3, 5, 7 when it needs to equal 6), the loop never ends.",
+"<b>Flowcharts:</b> oval = start/end, rectangle = a step, diamond = a yes/no decision (follow the true or false arrow), parallelogram = display."]},
+{type:"fig",title:"Flowchart: what is displayed?",svg:`<svg xmlns="http://www.w3.org/2000/svg" width="430" height="400" viewBox="0 0 430 400" font-family="Courier New, monospace" font-size="14"><defs><marker id="fa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#111"/></marker></defs><g stroke="#111" stroke-width="1.6" fill="#fff"><ellipse cx="120" cy="28" rx="52" ry="20"/><rect x="50" y="72" width="140" height="44"/><polygon points="120,150 190,195 120,240 50,195"/><rect x="50" y="280" width="140" height="44"/><polygon points="250,172 390,172 370,218 230,218"/><ellipse cx="310" cy="300" rx="52" ry="20"/></g><g stroke="#111" stroke-width="1.6" fill="none" marker-end="url(#fa)"><line x1="120" y1="48" x2="120" y2="70"/><line x1="120" y1="116" x2="120" y2="148"/><line x1="120" y1="240" x2="120" y2="278"/><polyline points="120,324 120,350 20,350 20,195 48,195"/><line x1="190" y1="195" x2="238" y2="195"/><line x1="310" y1="218" x2="310" y2="278"/></g><g fill="#111" text-anchor="middle"><text x="120" y="33">Start</text><text x="120" y="99">n ← 10</text><text x="120" y="200">n &gt; 1</text><text x="120" y="307">n ← n - 3</text><text x="310" y="200">DISPLAY(n)</text><text x="310" y="305">End</text><text x="134" y="262" font-size="12">true</text><text x="212" y="186" font-size="12">false</text></g></svg>`,html:"Trace it: n = 10 → 10 > 1 true → 7 → true → 4 → true → 1 → 1 > 1 false → DISPLAY 1. It displays ONLY when the diamond is false, so it shows one number, <b>1</b>, not a list."},
+{type:"apdemo",title:"Why max ← -1 is a trap",code:`list ← [-8, -3, -12]
+max ← -1
+FOR EACH v IN list
+{
+  IF (v > max)
+  {
+    max ← v
+  }
+}
+DISPLAY(max)`,note:"Shows -1, which isn't even in the list. Starting with max ← list[1] fixes it for every list."},
+{type:"apdemo",title:"Skipping the stop value → infinite loop",code:`j ← 2
+REPEAT UNTIL (j = 9)
+{
+  j ← j + 2
+}
+DISPLAY(j)`,note:"j goes 2, 4, 6, 8, 10… and never equals 9. A condition like j ≥ 9 or j > 9 would stop it."},
+{type:"check",q:"Algorithm: set count to 0 and position to 1. If the item at position is negative, add 1 to count. ??? Display count. Which middle steps make it count ALL the negatives in a list of n items?",opts:["Increase position by 1, then repeat the previous two steps until position > n","Repeat the check until count > n, then increase position by 1","Increase count by 1, then repeat until position = n","Repeat the check until position > n, then increase position by 1"],a:0,e:"You must move to the next position AND loop until you've passed the last one (position > n). The others either never move position inside the loop or stop on the wrong variable."}
+]},
+
+{id:"aptypes",n:15,title:"AP: I/II/III, Select Two, Test Cases & Data",tag:"AP exam · question formats",topic:"apdata",
+big:"AP questions have special formats. Each one has a reliable method, and using it keeps you from losing points you already know.",
+blocks:[
+{type:"steps",items:[
+["I / II / III","Mark each statement true or false ON ITS OWN, then find the option that matches your marks exactly. If I is false, cross out every option with I in it."],
+["Select two","Exactly two answers are right, and you only get credit for BOTH. Judge each option as true/false separately, and don't stop after finding one."],
+["\"Is the conclusion correct?\" (one test case)","One passing test NEVER proves a program is correct. Look for an input that breaks it. Example: sum ← numList[1] then adding every value counts the first element twice, but if the first value is 0 the test still passes."],
+["\"Which data is needed?\"","Ask: could the app do its job without it? \"Not provided by the user\" means it has to come from somewhere else (a database, GPS, the restaurant's info)."],
+["Data types","Yes/no → <b>Boolean</b>. Something you count or do math on → <b>number</b>. Text, names, IDs with leading zeros → <b>string</b>. Many values → <b>list</b>."],
+["Simulations","Benefits: safe, cheap, fast, and they can model things that are impractical to test for real. They are NOT guaranteed more accurate, and with randomness they don't always give the same output."],
+["Lists & names (managing complexity)","A list lets ONE piece of code handle every element and any number of items. Good variable names make code easier for PEOPLE to read and change. They don't make it run faster or store more."]]},
+{type:"apdemo",title:"One test isn't proof",code:`numList ← [0, 2, 5]
+sum ← numList[1]
+FOR EACH value IN numList
+{
+  sum ← sum + value
+}
+DISPLAY(sum)`,note:"Shows 7, the right sum, but only because numList[1] is 0. Change the first value to 4 and it adds 4 twice."},
+{type:"check",q:"Which data type is best for a variable that stores whether a user has turned on dark mode?",opts:["Boolean","number","string","list"],a:0,e:"On/off is exactly two values: true or false."},
+{type:"check",q:"Which TWO are benefits of well-named variables? (pick the pair)",opts:["Easier for people to read; easier to change later","Runs faster; uses less memory","Easier to read; runs faster","Uses less memory; easier to change later"],a:0,e:"Names help humans. The computer doesn't care what a variable is called."}
+]}
+);

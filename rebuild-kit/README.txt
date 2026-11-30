@@ -121,3 +121,16 @@ NOTES
    if you double-click index.html.
  - Easiest way to make a new one: ask Aside "make a study site like csp-unit6 for unit X" and
    attach/mention this kit.
+
+
+=== AP EDITION UPDATE (Nov 30) ===
+New files: apl.js (AP pseudocode interpreter + robot grid + block renderer; build.js uses it to check AP answer keys by running the exact AP code shown), q6.js (AP robot grid + algorithms/flowcharts), q7.js (AP code tracing + data/simulation/testing).
+New topics: aprobot, apalgo, aptrace, apdata. New tab: AP-Style Test (timer, flag/go back or LockDown no-back mode, AP Reference Sheet). Code Sandbox can run AP pseudocode with a robot grid.
+Extra question fields (AP questions, ap:1, s:"ap"):
+  grid:{r,c,bot:[row,col,"N|E|S|W"],goal:[row,col(,dir)],walls:[[r,c]],path:[[r,c],...]}  row 0 = top
+  og:[[row,col,dir],...]  options drawn as robot end positions (use o:["(A)","(B)","(C)","(D)"], fixed:1)
+  codeOpts:1 + grid  -> each option is run; correct = reaches the gray square
+  <MISSING CODE> in c -> each option is substituted in and run
+  cases:[{vars:{...},expect:"output"|"INFINITE"|"ERROR"}] -> correct = options that pass every case
+  vars:{y:4} preset variables, fig:"<svg>" figure, pre:"shared passage", blk:1 show block view first, fixed:1 keep option order, nocheck:1 hand-checked
+Run the build with: node build.js  (needs apl.js in the same folder)
