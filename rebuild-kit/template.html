@@ -933,15 +933,15 @@ function apxPool(kind){
   if(kind==="cs")return QDATA.filter(q=>CST.includes(q.t)&&q.d>=2);
   return QDATA.filter(q=>q.d>=2||APT.includes(q.t));}
 function apxBalanced(pool,n,kind){
-  const by={};pool.forEach(q=>{(by[q.t]=by[q.t]||[]).push(q);});Object.keys(by).forEach(k=>by[k]=shuffle(by[k]));
+  const by={};pool.forEach(q=>{(by[q.t]=by[q.t]||[]).push(q);});const seenLast=a=>{const s=shuffle(a);return [...s.filter(q=>S.stats[q.id]),...s.filter(q=>!S.stats[q.id])];};Object.keys(by).forEach(k=>by[k]=seenLast(by[k]));
   const take=(t,k)=>{const out=[];while(k-->0&&by[t]&&by[t].length)out.push(by[t].pop());return out;};
   let out=[];
   if(kind==="sim"){// ~75% Code Studio App Lab, ~25% AP pseudocode, robot at most 1
     const r=Math.round;out=[...take("aprobot",n>=15?1:0),...take("output",r(n*.15)),...take("errors",r(n*.15)),...take("aptrace",r(n*.08)),...take("aplists",r(n*.04)),...take("apalgo",r(n*.04)),...take("apdata",r(n*.04))];
-    const rest=shuffle(["lists","trav","pattern","for","while","bugs","applab","random","repeat","mixed","concept"].flatMap(t=>by[t]||[]));while(out.length<n&&rest.length)out.push(rest.pop());}
+    const rest=seenLast(["lists","trav","pattern","for","while","bugs","applab","random","repeat","mixed","concept"].flatMap(t=>by[t]||[]));while(out.length<n&&rest.length)out.push(rest.pop());}
   else{const cap={aprobot:Math.max(1,Math.round(n*.1))};const keys=Object.keys(by);let i=0,guard=0;
     while(out.length<n&&guard++<5000){const k=keys[i++%keys.length];if(!by[k].length)continue;if(cap[k]!==undefined&&out.filter(q=>q.t===k).length>=cap[k])continue;out.push(by[k].pop());}
-    if(out.length<n){const rest=shuffle(Object.values(by).flat());while(out.length<n&&rest.length)out.push(rest.pop());}}
+    if(out.length<n){const rest=seenLast(Object.values(by).flat());while(out.length<n&&rest.length)out.push(rest.pop());}}
   return shuffle(out.slice(0,n));}
 function apxQuick(kind){show("apx");if(kind==="ap25"){xCount.value="25";xTime.value="1.6";xMode.value="ap";xPool.value="sim";}if(kind==="lock"){xCount.value="25";xTime.value="1.6";xMode.value="lock";xPool.value="sim";}if(kind==="aponly"){xCount.value="20";xTime.value="1.6";xMode.value="ap";xPool.value="ap";}apxStart();}
 function apxStart(){const kind=xPool.value;const pool=apxPool(kind);if(!pool.length){alert(kind==="miss"?"You haven't missed any questions yet.":"No questions found.");return;}
@@ -988,7 +988,7 @@ function apxRetakeMissed(){const miss=X.list.filter((q,k)=>!apxOk(q,X.sel[k]));i
   X={list:shuffle(miss),i:0,sel:miss.map(()=>[]),flag:miss.map(()=>false),locked:miss.map(()=>false),order:null,mode:X.mode,t0:Date.now(),limit:per?Math.round(per*60*miss.length):0,done:false};
   X.order=X.list.map(q=>q.fixed?q.o.map((_,k)=>k):shuffle(q.o.map((_,k)=>k)));clearInterval(window.__apxT);if(X.limit)window.__apxT=setInterval(apxTick,1000);apxRender();window.scrollTo(0,0);}
 function apxNew(){X=null;document.getElementById("apxRun").style.display="none";document.getElementById("apxSetup").style.display="block";apxSetupInfo();}
-function apxSetupInfo(){document.getElementById("xInfo").textContent=QDATA.length+" questions in the bank";
+function apxSetupInfo(){document.getElementById("xInfo").textContent=QDATA.length+" questions in the bank · "+QDATA.filter(q=>!S.stats[q.id]).length+" you haven't seen yet (new tests use these first)";
   document.getElementById("xHist").innerHTML=S.apx.length?"Your past tests: "+S.apx.slice(-8).map(r=>`<span class="pill">${r.pct}% (${r.c}/${r.n})</span>`).join(" "):"";}
 document.addEventListener("keydown",e=>{if(!document.getElementById("v-apx").classList.contains("on")||!X||X.done)return;if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;
   if(/^[1-4]$/.test(e.key)){const pos=+e.key-1;const o=X.order[X.i];if(o&&o[pos]!==undefined)apxPick(o[pos]);}
