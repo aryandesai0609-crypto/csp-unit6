@@ -346,7 +346,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;background:var(--panel2
 <label>Questions: <select id="xCount"><option>5</option><option>10</option><option>15</option><option>18</option><option>20</option><option selected>25</option><option>37</option><option>50</option></select></label>
 <label>Time: <select id="xTime"><option value="1.3889">Real test pace (25 min for 18 questions)</option><option value="1.6" selected>AP pace (1.6 min/question)</option><option value="1.2">Fast (1.2 min/question)</option><option value="2.2">Relaxed (2.2 min/question)</option><option value="0">No timer</option></select></label>
 <label>Style: <select id="xMode"><option value="ap">AP digital: go back + flag for review</option><option value="lock">LockDown/Canvas: one at a time, no going back</option></select></label>
-<label>Questions from: <select id="xPool"><option value="sim" selected>Unit 6 Test Sim: mostly Code Studio App Lab + some AP pseudocode</option><option value="cs">Code Studio App Lab only</option><option value="ap">AP-style only</option><option value="miss">Only ones I've missed</option></select></label>
+<label>Questions from: <select id="xPool"><option value="real">Real test style: AP review lists + loops, 1 robot (what classmates saw)</option><option value="sim" selected>Unit 6 Test Sim: mostly Code Studio App Lab + some AP pseudocode</option><option value="cs">Code Studio App Lab only</option><option value="ap">AP-style only</option><option value="miss">Only ones I've missed</option></select></label>
 </div>
 <div class="row" style="margin-top:12px"><button class="btn good" onclick="apxQuick('real')">Real test setup: 18 Q · 25 min</button><button class="btn" onclick="apxStart()">Start test</button><button class="btn sec" onclick="openRef()">Reference Sheet</button><span class="muted" id="xInfo"></span></div>
 <div id="xHist" class="muted" style="margin-top:10px;font-size:14px"></div>
@@ -1214,6 +1214,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRef();});
 let X=null;S.apx=S.apx||[];
 const CST=["lists","while","for","repeat","trav","pattern","bugs","random","applab","concept","mixed","output","errors"];
 function apxPool(kind){
+  if(kind==="real")return QDATA.slice();
   if(kind==="miss")return QDATA.filter(q=>S.mistakes[q.id]);
   if(kind==="ap")return QDATA.filter(q=>APT.includes(q.t)||q.t==="aplists");
   if(kind==="cs")return QDATA.filter(q=>CST.includes(q.t)&&q.d>=2);
@@ -1222,14 +1223,18 @@ function apxBalanced(pool,n,kind){
   const by={};pool.forEach(q=>{(by[q.t]=by[q.t]||[]).push(q);});const seenLast=a=>{const s=shuffle(a);return [...s.filter(q=>S.stats[q.id]),...s.filter(q=>!S.stats[q.id])];};Object.keys(by).forEach(k=>by[k]=seenLast(by[k]));
   const take=(t,k)=>{const out=[];while(k-->0&&by[t]&&by[t].length)out.push(by[t].pop());return out;};
   let out=[];
-  if(kind==="sim"){// ~75% Code Studio App Lab, ~25% AP pseudocode, robot at most 1
+  if(kind==="real"){// like the real Unit 6 test (per classmates): AP review style on lists + loops, exactly 1 robot, a bit easier
+    const r=Math.round,easyFirst=a=>[...a.filter(q=>q.d>=3),...a.filter(q=>q.d<3)];Object.keys(by).forEach(k=>by[k]=easyFirst(by[k]));
+    out=[...take("aprobot",1),...take("aptrace",r(n*.22)),...take("aplists",r(n*.17)),...take("apalgo",r(n*.11)),...take("apdata",r(n*.11)),...take("repeat",r(n*.06)),...take("output",r(n*.06)),...take("errors",r(n*.06))];
+    const rest=seenLast(["lists","trav","for","while","pattern"].flatMap(t=>(by[t]||[]).filter(q=>q.d<3)));while(out.length<n&&rest.length)out.push(rest.pop());}
+  else if(kind==="sim"){// ~75% Code Studio App Lab, ~25% AP pseudocode, robot at most 1
     const r=Math.round;out=[...take("aprobot",n>=15?1:0),...take("output",r(n*.15)),...take("errors",r(n*.15)),...take("aptrace",r(n*.08)),...take("aplists",r(n*.04)),...take("apalgo",r(n*.04)),...take("apdata",r(n*.04))];
     const rest=seenLast(["lists","trav","pattern","for","while","bugs","applab","random","repeat","mixed","concept"].flatMap(t=>by[t]||[]));while(out.length<n&&rest.length)out.push(rest.pop());}
   else{const cap={aprobot:Math.max(1,Math.round(n*.1))};const keys=Object.keys(by);let i=0,guard=0;
     while(out.length<n&&guard++<5000){const k=keys[i++%keys.length];if(!by[k].length)continue;if(cap[k]!==undefined&&out.filter(q=>q.t===k).length>=cap[k])continue;out.push(by[k].pop());}
     if(out.length<n){const rest=seenLast(Object.values(by).flat());while(out.length<n&&rest.length)out.push(rest.pop());}}
   return shuffle(out.slice(0,n));}
-function apxQuick(kind){show("apx");if(kind==="real"){xCount.value="18";xTime.value="1.3889";xMode.value="lock";xPool.value="sim";}if(kind==="ap25"){xCount.value="25";xTime.value="1.6";xMode.value="ap";xPool.value="sim";}if(kind==="lock"){xCount.value="25";xTime.value="1.6";xMode.value="lock";xPool.value="sim";}if(kind==="aponly"){xCount.value="20";xTime.value="1.6";xMode.value="ap";xPool.value="ap";}apxStart();}
+function apxQuick(kind){show("apx");if(kind==="real"){xCount.value="18";xTime.value="1.3889";xMode.value="lock";xPool.value="real";}if(kind==="ap25"){xCount.value="25";xTime.value="1.6";xMode.value="ap";xPool.value="sim";}if(kind==="lock"){xCount.value="25";xTime.value="1.6";xMode.value="lock";xPool.value="sim";}if(kind==="aponly"){xCount.value="20";xTime.value="1.6";xMode.value="ap";xPool.value="ap";}apxStart();}
 function apxStart(){const kind=xPool.value;const pool=apxPool(kind);if(!pool.length){alert(kind==="miss"?"You haven't missed any questions yet.":"No questions found.");return;}
   const n=Math.min(+xCount.value,pool.length);const list=kind==="miss"?shuffle(pool).slice(0,n):apxBalanced(pool,n,kind);
   const per=+xTime.value;X={list,i:0,sel:list.map(()=>[]),flag:list.map(()=>false),locked:list.map(()=>false),order:list.map(q=>q.fixed?q.o.map((_,k)=>k):shuffle(q.o.map((_,k)=>k))),mode:xMode.value,t0:Date.now(),limit:per?Math.round(per*60*n):0,done:false};
