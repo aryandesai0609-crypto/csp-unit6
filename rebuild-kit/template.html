@@ -286,6 +286,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;background:var(--panel2
 <button class="btn" onclick="quick('exam')">Exam Simulation (40 Q, no hints)</button>
 <button class="btn sec" onclick="quick('hard')">Hardest only ★★★</button>
 <button class="btn sec" onclick="quick('unseen')">Questions I haven't seen</button>
+<button class="btn" onclick="quickReview()">⚡ Quick Review my mistakes</button>
 <button class="btn bad" onclick="startMistakes()">Drill my mistakes</button>
 </div>
 <p class="muted" style="margin-bottom:0">Tonight's plan: Learn lesson 16 (output and errors) → one <b>Test Sim</b> → read every miss → <b>Output format + errors drill</b> → drill <b>My Mistakes</b> to 0 → one more Test Sim in LockDown style. Skim the AP lessons (12-15) if you have time. Shortcuts in practice: keys 1–4 pick an answer, Enter checks.</p>
@@ -374,7 +375,8 @@ label.chk{display:inline-flex;gap:6px;align-items:center;background:var(--panel2
 <div class="card">
 <h2>My Mistakes</h2>
 <p class="muted">Every question you miss lands here. To clear it, you have to get it right <b>2 times in a row</b> in Drill mode, and the choices get shuffled each time so you can't memorize letter positions. Goal: 0 mistakes before Tuesday.</p>
-<div class="row"><button class="btn bad" onclick="startMistakes()">Drill mistakes</button><button class="btn sec" onclick="clearMistakes()">Reset bank</button></div>
+<div class="row"><button class="btn" onclick="quickReview()">⚡ Quick Review (answers shown)</button><button class="btn bad" onclick="startMistakes()">Drill mistakes</button><button class="btn sec" onclick="clearMistakes()">Reset bank</button></div>
+<p class="muted" style="margin:8px 0 0;font-size:14px"><b>Quick Review</b> shows each missed question with the right answer and the reason already filled in. Read it, say the rule out loud, and hit Next (about 15 sec each). Then use <b>Drill</b> to prove you've got it.</p>
 </div>
 <div class="card" id="mList"></div>
 </section>
@@ -511,7 +513,15 @@ function renderQ(){
   h+=`<div id="fb"></div><div class="row" style="margin-top:14px"><button class="btn" id="chkBtn" onclick="check()">${PS.opt.exam?"Submit & next":"Check"}</button><button class="btn sec" onclick="quit()">End session</button></div>`;
   r.innerHTML=h;
   const ti=document.getElementById("typedAns");if(ti){ti.focus();ti.onkeydown=e=>{if(e.key==="Enter")check();};}
+  if(PS.opt.review)showReview(q);
 }
+function quickReview(){const ids=Object.keys(S.mistakes);if(!ids.length){alert("No mistakes saved yet. Take a Test Sim or practice set first.");return;}
+  start(ids.map(id=>QDATA.find(q=>q.id===id)).filter(Boolean),{review:true,title:"Quick Review"});}
+function showReview(q){PS.checked=true;const ans=Array.isArray(q.a)?q.a:[q.a];
+  document.querySelectorAll("#pRun .opt").forEach(b=>{const k=+b.dataset.k;if(ans.includes(k))b.classList.add("right");else b.style.opacity=".55";});
+  const tr=Q2TRAP[q.id];const m=S.mistakes[q.id];
+  document.getElementById("fb").innerHTML=`<div class="fb good"><b>✅ Answer: </b>${ans.map(k=>ansHTML(q,k)).join(" ")}<p style="margin:8px 0 0"><b>Why:</b> ${q.e}</p>${tr?`<div class="mrule" style="margin-top:8px"><b>Rule:</b> ${esc(tr.rule)}</div>`:""}${m?`<p class="muted" style="margin:6px 0 0;font-size:13px">You've missed this ${m.misses}×.</p>`:""}</div>`;
+  const b=document.getElementById("chkBtn");b.textContent=PS.i+1<PS.list.length?"Next →":"Done";}
 function pick(k){if(PS.checked)return;const q=PS.list[PS.i];
   if(q.multi){PS.sel=PS.sel.includes(k)?PS.sel.filter(x=>x!==k):[...PS.sel,k];}else PS.sel=[k];
   document.querySelectorAll("#pRun .opt").forEach(b=>b.classList.toggle("sel",PS.sel.includes(+b.dataset.k)));}
@@ -549,6 +559,7 @@ function record(q,ok){
 function next(){PS.i++;if(PS.i>=PS.list.length){results();return;}renderQ();window.scrollTo(0,0);}
 function quit(){if(PS.answers.length)results();else{document.getElementById("pRun").style.display="none";document.getElementById("pSetup").style.display="block";}}
 function results(){
+  if(PS.opt.review){document.getElementById("pRun").innerHTML=`<h2>Quick Review done: ${PS.list.length} questions</h2><p class="muted">Now prove it: Drill makes you answer each one, and a question leaves My Mistakes after you get it right twice in a row.</p><div class="row"><button class="btn bad" onclick="startMistakes()">Drill my mistakes now</button><button class="btn sec" onclick="quickReview()">Review again</button><button class="btn sec" onclick="show('home')">Home</button></div>`;window.scrollTo(0,0);return;}
   const n=PS.answers.length,c=PS.answers.filter(a=>a.ok).length,pct=n?Math.round(100*c/n):0;
   if(PS.opt.isExam&&n){S.exams.push(pct);save();}
   const mins=Math.round((Date.now()-PS.t0)/60000);
@@ -824,7 +835,7 @@ const Q2TRAP={};MISTAKES.forEach(m=>m.qids.forEach(k=>{if(QDATA[k])Q2TRAP[QDATA[
 /* keyboard for practice */
 document.addEventListener("keydown",e=>{if(!document.getElementById("v-practice").classList.contains("on")||!PS||document.getElementById("pRun").style.display==="none")return;if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;
   if(/^[1-4]$/.test(e.key)&&!PS.checked){const pos=+e.key-1;if(PS.order&&PS.order[pos]!==undefined)pick(PS.order[pos]);}
-  if(e.key==="Enter"){e.preventDefault();check();}});
+  if(e.key==="Enter"||(PS.opt.review&&e.key==="ArrowRight")){e.preventDefault();check();}});
 
 /* ---------- AP: figures ---------- */
 function drawGrid(g,o){
@@ -950,13 +961,13 @@ function apxStart(){const kind=xPool.value;const pool=apxPool(kind);if(!pool.len
   document.getElementById("apxSetup").style.display="none";document.getElementById("apxRun").style.display="block";
   clearInterval(window.__apxT);if(X.limit)window.__apxT=setInterval(apxTick,1000);apxRender();}
 function apxLeft(){return X.limit?Math.max(0,X.limit-Math.floor((Date.now()-X.t0)/1000)):null;}
-function apxTick(){if(!X||X.done){clearInterval(window.__apxT);return;}const l=apxLeft();const el=document.getElementById("xTimer");if(el){el.textContent=fmtT(l);el.classList.toggle("low",l<=120);}if(l<=0){clearInterval(window.__apxT);alert("Time's up! Your test is being submitted.");apxSubmit(true);}}
+function apxTick(){if(!X||X.done){clearInterval(window.__apxT);return;}const l=apxLeft();const el=document.getElementById("xTimer");if(el){el.textContent=fmtT(l);el.classList.toggle("low",l<=120);}if(l<=0){clearInterval(window.__apxT);alert("Time's up! Your test is being submitted. (Questions you didn't answer won't be saved to your stats or mistakes.)");apxSubmit(true);}}
 function fmtT(s){if(s===null)return "untimed";return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
 function apxRender(){const q=X.list[X.i];const n=X.list.length;const lock=X.mode==="lock";
   const answered=X.sel.filter(s=>s.length).length;
   let h=`<div class="apbar"><div><b>Question ${X.i+1} of ${n}</b> <span class="muted">· ${answered} answered${lock?" · no going back":""}</span></div><div class="row"><span class="timer" id="xTimer">${fmtT(apxLeft())}</span>${lock?"":`<button class="btn sec" style="padding:6px 12px" onclick="apxFlag()">${X.flag[X.i]?"🚩 Flagged":"⚐ Flag for review"}</button>`}<button class="btn sec" style="padding:6px 12px" onclick="openRef()">📄 Reference</button></div></div>`;
   h+=`<div class="paper">${qBody(q)}${optsHTML(q,X.order[X.i],"apxPick",X.sel[X.i])}</div>`;
-  h+=`<div class="row" style="margin-top:12px;justify-content:space-between"><div class="row">${!lock&&X.i>0?`<button class="btn sec" onclick="apxGo(${X.i-1})">← Back</button>`:""}${X.i<n-1?`<button class="btn" onclick="apxNext()">${lock?"Lock in & next →":"Next →"}</button>`:`<button class="btn good" onclick="apxSubmit()">Submit test</button>`}</div><button class="btn sec" onclick="apxSubmit()">Submit now</button></div>`;
+  h+=`<div class="row" style="margin-top:12px;justify-content:space-between"><div class="row">${!lock&&X.i>0?`<button class="btn sec" onclick="apxGo(${X.i-1})">← Back</button>`:""}${X.i<n-1?`<button class="btn" onclick="apxNext()">${lock?"Lock in & next →":"Next →"}</button>`:`<button class="btn good" onclick="apxSubmit()">Submit test</button>`}</div><div class="row"><button class="btn sec" onclick="apxQuit()">✕ Quit (don't save)</button><button class="btn sec" onclick="apxSubmit()">Submit now</button></div></div>`;
   if(!lock)h+=`<div class="card" style="margin-top:12px;padding:12px"><div class="muted" style="font-size:13px">Jump to a question (purple = answered, dot = flagged)</div><div class="navgrid">${X.list.map((_,k)=>`<button class="${X.sel[k].length?"ans":""} ${X.flag[k]?"flag":""} ${k===X.i?"cur":""}" onclick="apxGo(${k})">${k+1}</button>`).join("")}</div></div>`;
   document.getElementById("apxRun").innerHTML=h;}
 function apxPick(k){if(X.done||X.locked[X.i])return;const q=X.list[X.i];let s=X.sel[X.i];
@@ -970,15 +981,15 @@ function apxOk(q,sel){const ans=Array.isArray(q.a)?q.a:[q.a];return sel.length==
 function apxSubmit(auto){if(X.done)return;const blank=X.sel.filter(s=>!s.length).length;const fl=X.flag.filter(Boolean).length;
   if(!auto&&!confirm(`Submit your test?${blank?`\n${blank} question(s) unanswered.`:""}${fl?`\n${fl} flagged for review.`:""}`))return;
   X.done=true;clearInterval(window.__apxT);
-  const P0=PS;PS={opt:{}};X.list.forEach((q,k)=>record(q,apxOk(q,X.sel[k])));PS=P0;
+  const P0=PS;PS={opt:{}};X.list.forEach((q,k)=>{if(X.sel[k].length)record(q,apxOk(q,X.sel[k]));});PS=P0;
   const c=X.list.filter((q,k)=>apxOk(q,X.sel[k])).length,n=X.list.length,pct=Math.round(100*c/n);
   const secs=Math.round((Date.now()-X.t0)/1000);S.apx.push({d:Date.now(),c,n,pct,secs,mode:X.mode});save();apxResults(c,n,pct,secs);}
 function apxResults(c,n,pct,secs){
   const byT={};X.list.forEach((q,k)=>{byT[q.t]=byT[q.t]||{c:0,n:0};byT[q.t].n++;if(apxOk(q,X.sel[k]))byT[q.t].c++;});
-  let h=`<div class="card"><h2>Score: ${c}/${n} (${pct}%)</h2><p class="muted">Time used ${fmtT(secs)}${X.limit?" of "+fmtT(X.limit):""}. ${pct>=90?"That's test-ready. Do one more set to make sure.":pct>=75?"Close. Go through every miss below, then drill My Mistakes.":"Go through every miss below. Read the explanation, then retake the misses."}</p>
+  let h=`<div class="card"><h2>Score: ${c}/${n} (${pct}%)</h2><p class="muted">Time used ${fmtT(secs)}${X.limit?" of "+fmtT(X.limit):""}.${X.sel.filter(s=>!s.length).length?" Unanswered questions count as wrong in this score but aren't saved to your stats or My Mistakes.":""} ${pct>=90?"That's test-ready. Do one more set to make sure.":pct>=75?"Close. Go through every miss below, then drill My Mistakes.":"Go through every miss below. Read the explanation, then retake the misses."}</p>
   <table class="tbl"><tr><th>Topic</th><th>Score</th></tr>${Object.keys(byT).map(t=>`<tr><td>${TOPICS[t]}</td><td>${byT[t].c}/${byT[t].n}</td></tr>`).join("")}</table>
   <div class="navgrid">${X.list.map((q,k)=>`<button class="${apxOk(q,X.sel[k])?"ok":"no"}" onclick="document.getElementById('xr${k}').scrollIntoView({behavior:'smooth'})">${k+1}</button>`).join("")}</div>
-  <div class="row" style="margin-top:12px"><button class="btn" onclick="apxRetakeMissed()">Retake only the ones I missed</button><button class="btn sec" onclick="apxNew()">New test</button><button class="btn bad" onclick="startMistakes()">Drill My Mistakes (${Object.keys(S.mistakes).length})</button></div></div>`;
+  <div class="row" style="margin-top:12px"><button class="btn" onclick="apxRetakeMissed()">Retake only the ones I missed</button><button class="btn sec" onclick="apxNew()">New test</button><button class="btn bad" onclick="startMistakes()">Drill My Mistakes (${Object.keys(S.mistakes).length})</button><button class="btn sec" onclick="quickReview()">⚡ Quick Review</button></div></div>`;
   X.list.forEach((q,k)=>{const ok=apxOk(q,X.sel[k]);const ans=Array.isArray(q.a)?q.a:[q.a];
     h+=`<div class="card" id="xr${k}" style="scroll-margin-top:80px"><div class="qhead"><span><b>${k+1}.</b> ${TOPICS[q.t]}</span><span style="color:${ok?"var(--good)":"var(--bad)"};font-weight:700">${ok?"✅ Correct":X.sel[k].length?"❌ Incorrect":"⚪ Not answered"}</span></div>
     <div class="paper" style="background:#fff;color:#111;border-radius:12px;padding:16px 20px">${qBody(q)}<div class="opts">${X.order[k].map((kk,pos)=>{const cls=ans.includes(kk)?"right":X.sel[k].includes(kk)?"wrong":"";return `<div class="opt ${cls}" style="cursor:default;background:${cls==="right"?"#e9f8f0":cls==="wrong"?"#fdeef0":"#fff"};color:#111;border-color:${cls==="right"?"#1a9b5a":cls==="wrong"?"#d0344c":"#ccc"}"><span class="L" style="color:#111">${"ABCDEFG"[pos]}</span>${q.og?ansHTML(q,kk):q.codeOpts?`<pre style="color:#111">${esc(q.o[kk])}</pre>`:(q.lines||q.screen||/\n/.test(q.o[kk]))?`<span class="ot con" style="background:#f3f3f3;color:#111">${esc(q.o[kk])}</span>`:`<span class="ot" style="color:#111">${/<[a-z][^>]*>/i.test(q.o[kk])?q.o[kk]:esc(q.o[kk])}</span>`}</div>`;}).join("")}</div></div>
@@ -987,6 +998,7 @@ function apxResults(c,n,pct,secs){
 function apxRetakeMissed(){const miss=X.list.filter((q,k)=>!apxOk(q,X.sel[k]));if(!miss.length){alert("You didn't miss any!");return;}const per=+xTime.value;
   X={list:shuffle(miss),i:0,sel:miss.map(()=>[]),flag:miss.map(()=>false),locked:miss.map(()=>false),order:null,mode:X.mode,t0:Date.now(),limit:per?Math.round(per*60*miss.length):0,done:false};
   X.order=X.list.map(q=>q.fixed?q.o.map((_,k)=>k):shuffle(q.o.map((_,k)=>k)));clearInterval(window.__apxT);if(X.limit)window.__apxT=setInterval(apxTick,1000);apxRender();window.scrollTo(0,0);}
+function apxQuit(){if(!X||X.done)return;if(!confirm("Quit this test? Nothing gets saved, and these questions stay unseen."))return;clearInterval(window.__apxT);X=null;document.getElementById("apxRun").style.display="none";document.getElementById("apxSetup").style.display="block";apxSetupInfo();}
 function apxNew(){X=null;document.getElementById("apxRun").style.display="none";document.getElementById("apxSetup").style.display="block";apxSetupInfo();}
 function apxSetupInfo(){document.getElementById("xInfo").textContent=QDATA.length+" questions in the bank · "+QDATA.filter(q=>!S.stats[q.id]).length+" you haven't seen yet (new tests use these first)";
   document.getElementById("xHist").innerHTML=S.apx.length?"Your past tests: "+S.apx.slice(-8).map(r=>`<span class="pill">${r.pct}% (${r.c}/${r.n})</span>`).join(" "):"";}
