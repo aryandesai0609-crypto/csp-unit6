@@ -15,7 +15,7 @@ const APL = new Function(read("apl.js") + "; return APL;")();
 
 // ---------- load questions ----------
 const Q = [];
-for (let n = 1; n <= 9; n++) {
+for (let n = 1; n <= 12; n++) {
   const f = "q" + n + ".js";
   if (exists(f)) new Function("Q", read(f))(Q);
 }

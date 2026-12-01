@@ -487,3 +487,76 @@ console.log(sum);`,vars:["i","a[i]","sum"],notes:{2:"<= means i reaches 3, but a
 {type:"check",q:"for (var i = 0; i < 3; i++) { setText(\"out\", i); }   What does out show?",opts:["2","0 1 2","3","012"],a:0,e:"setText replaces the text each pass, so only the last value (2) is left."}
 ]}
 );
+
+LESSONS.push(
+{id:"minus",n:17,title:"Minus Math: i--, length - 1, length - i",tag:"The minus signs that trip everyone",topic:"minus",
+big:"Every minus in a list question answers one question: which box does this point to? Turn the math into a box number first, then read what's in the box.",
+blocks:[
+{type:"rules",items:[
+"<b>list.length</b> = HOW MANY boxes. App Lab numbers boxes from 0, so the last box is <b>list.length - 1</b>. (In AP, boxes start at 1, so the last one is just <code>LENGTH(list)</code>.)",
+"<b>list.length - 2</b> = second-to-last, <b>list.length - 3</b> = third-from-last. Each extra 1 you subtract moves one box LEFT from the end.",
+"<b>i--</b> means i = i - 1. A loop with i-- walks BACKWARD: start at <code>list.length - 1</code> (the last box) and keep going while <code>i &gt;= 0</code> so box 0 still gets visited.",
+"<b>list.length - i</b> changes as i changes: a bigger i means a box further to the LEFT. If i starts at 0, the first box it asks for is list.length, which doesn't exist (undefined).",
+"<b>list.length - 1 - i</b> is the MIRROR of i: i = 0 is the last box, i = 1 is second-to-last … i = length - 1 is box 0. It's how you reverse a list.",
+"Always do the math with the real numbers: with 5 items and i = 2, <code>5 - 1 - 2 = 2</code> → <code>list[2]</code>."]},
+{type:"minuslab"},
+{type:"table",head:["Expression (5 items: a b c d e)","Math","Box","Element"],rows:[
+["<code>list[list.length - 1]</code>","5 - 1","4","e (last)"],
+["<code>list[list.length - 2]</code>","5 - 2","3","d"],
+["<code>list[list.length]</code>","5","5","undefined (no box 5)"],
+["<code>list[list.length - i]</code>, i = 2","5 - 2","3","d"],
+["<code>list[list.length - 1 - i]</code>, i = 0","5 - 1 - 0","4","e"],
+["<code>list[list.length - 1 - i]</code>, i = 4","5 - 1 - 4","0","a"]]},
+{type:"trace",title:"Step through a backward loop",code:`var list = [4, 8, 15, 16];
+for (var i = list.length - 1; i >= 0; i--) {
+  console.log(list[i]);
+}
+console.log(i);`,vars:["i","list[i]"],notes:{1:"Starts at 4 - 1 = 3, the LAST box. i-- goes 3, 2, 1, 0.",3:"After i = 0, i-- makes it -1. Is -1 >= 0? No, so the loop stops and i stays -1."}},
+{type:"compare",left:{title:"Reverse into a new list (mirror)",code:`var a = [1, 2, 3, 4];
+var r = [];
+for (var i = 0; i < a.length; i++) {
+  appendItem(r, a[a.length - 1 - i]);
+}
+console.log(r);   // [4, 3, 2, 1]`},right:{title:"Same result, backward loop",code:`var a = [1, 2, 3, 4];
+var r = [];
+for (var i = a.length - 1; i >= 0; i--) {
+  appendItem(r, a[i]);
+}
+console.log(r);   // [4, 3, 2, 1]`}},
+{type:"warn",html:"The 3 traps: <b>(1)</b> starting a backward loop at <code>i = list.length</code> → the first value is undefined. <b>(2)</b> stopping with <code>i &gt; 0</code> → box 0 is skipped. <b>(3)</b> using <code>list.length - i</code> with i starting at 0 → undefined first, and box 0 never gets reached."},
+{type:"check",q:"var a = [3, 6, 9, 12, 15]; console.log(a[a.length - 2]);",opts:["12","9","15","undefined"],a:0,e:"length is 5. 5 - 2 = 3. a[3] = 12."},
+{type:"check",q:"for (var i = 5; i > 0; i--) { } console.log(i);",opts:["0","1","-1","5"],a:0,e:"The passes are i = 5, 4, 3, 2, 1. Then i-- makes it 0, the check 0 > 0 is false, so the loop stops with i = 0."},
+{type:"check",q:"var a = [7, 8, 9]; for (var i = 0; i < a.length; i++) { console.log(a[a.length - 1 - i]); }  How many lines, and what's first?",opts:["3 lines, first is 9","3 lines, first is undefined","2 lines, first is 9","3 lines, first is 7"],a:0,e:"i = 0: 3 - 1 - 0 = 2 → a[2] = 9. Then 8, then 7. The loop runs 3 times, so 3 lines."},
+{type:"check",q:"AP: list ← [2, 4, 6, 8]   DISPLAY(list[LENGTH(list) - 1])",opts:["6","8","4","Error"],a:0,e:"AP starts at 1, so the last box is list[4] = 8. LENGTH - 1 = 3 → list[3] = 6 (the second-to-last in AP)."}
+]},
+
+{id:"cram",n:18,title:"⚡ Last-Minute Cram",tag:"Read this right before the test (10 min)",topic:"mixed",
+big:"Everything that cost you points, in one place. Read each rule, then answer the quick check under it without scrolling down.",
+blocks:[
+{type:"steps",items:[
+["Read the last line of the question first","What does it ask for: the console output, the list, the value of i, or which code works?"],
+["Which language?","App Lab: boxes start at 0, and a bad box gives undefined. AP: boxes start at 1, a bad box is an ERROR, and ← copies a list."],
+["Work it out BEFORE you look at the choices","The wrong answers are written to look exactly like a common mistake."],
+["Find the near-twin","There's always an answer that's off by one thing. Name the difference, then check only that."]]},
+{type:"rules",items:[
+"<b>Loops (first / last / exit):</b> <code>for (i = 0; i &lt; 3; i++)</code> → runs 0, 1, 2. After the loop, i = <b>3</b>. <code>i &lt;= 3</code> runs one extra time.",
+"<b>Nested loops:</b> the inside line runs (outer passes × inner passes). If the inner loop uses i, add the passes up one by one. Then check what EACH run adds (+1 or +j).",
+"<b>Every change needs =:</b> <code>c + 1;</code> and <code>total - 2;</code> change NOTHING. Read the whole line: <code>appendItem(b, a[i] - 2)</code> adds a[i] - 2.",
+"<b>max / min:</b> starting at 0 is a trap. Can any value actually beat it? Starting at <code>list[0]</code> always works.",
+"<b>insert / remove:</b> everything after that spot shifts. Inserting at 0 every time builds the list BACKWARD.",
+"<b>Minus math:</b> last = <code>length - 1</code>. Backward loop: <code>i = length - 1; i &gt;= 0; i--</code>. Mirror: <code>length - 1 - i</code>.",
+"<b>Output:</b> each console.log = its own line. setText in a loop shows only the LAST value. <code>\"Pets: \" + list</code> → <code>Pets: cat,dog,fish</code> (no brackets, no spaces). AP DISPLAY stays on one line.",
+"<b>Nothing vs garbage vs crash:</b> missing box = undefined; math with undefined = NaN; a misspelled name = ERROR (the program stops, but earlier output stays).",
+"<b>REPEAT UNTIL:</b> checks before each pass and STOPS when the condition is true. For true/false toggles, make a column for each variable and check after every pass. It's usually 2-4 passes.",
+"<b>Robot (there's 1 on the test):</b> simplify the turns first. 3 rights = 1 left. Right + left = nothing. Left/right is from the ROBOT's view.",
+"<b>Which test reveals the bug:</b> first say what the bug is. The test must give a DIFFERENT answer than correct code would."]},
+{type:"check",q:"for (var i = 0; i < 4; i++) { }  console.log(i);",opts:["4","3","5","undefined"],a:0,e:"It stops when 4 < 4 is false, so i is 4."},
+{type:"check",q:"var x = 0; for (var i = 1; i <= 3; i++) { for (var j = 0; j < i; j++) { x = x + 1; } }  x = ?",opts:["6","9","3","4"],a:0,e:"The inner loop runs 1, then 2, then 3 times. 1 + 2 + 3 = 6."},
+{type:"check",q:"var c = 5; for (var i = 0; i < 3; i++) { c + 1; }  console.log(c);",opts:["5","8","6","3"],a:0,e:"c + 1 never gets saved anywhere, so c is still 5."},
+{type:"check",q:"var a = [3, 8, 1]; var min = 0; for (var i = 0; i < a.length; i++) { if (a[i] < min) { min = a[i]; } }  min = ?",opts:["0","1","3","8"],a:0,e:"None of 3, 8, 1 is less than 0, so min never changes. Starting at a[0] would give 1."},
+{type:"check",q:"var s = []; for (var i = 1; i <= 3; i++) { insertItem(s, 0, i); }  s = ?",opts:["[3, 2, 1]","[1, 2, 3]","[0, 1, 2, 3]","[1, 3, 2]"],a:0,e:"Each insert goes to the FRONT and pushes the older items right."},
+{type:"check",q:"var p = [\"cat\"]; appendItem(p, \"dog\"); console.log(\"Pets: \" + p);",opts:["Pets: cat,dog","Pets: [cat, dog]","Pets: cat, dog","Pets: catdog"],a:0,e:"A list glued to a string shows its items with commas, and no brackets or spaces."},
+{type:"check",q:"AP: a ← false, b ← false, n ← 0. REPEAT UNTIL (a AND b) { IF (a) { b ← true }   a ← NOT a   n ← n + 1 }  DISPLAY(n)",opts:["3","2","4","Infinite loop"],a:0,e:"Pass 1: a is false, so the IF is skipped; a becomes true; n = 1 (true AND false = false, keep going). Pass 2: a is true, so b = true; a becomes false; n = 2 (false AND true = false, keep going). Pass 3: IF skipped; a becomes true; n = 3. Now true AND true, so it stops. n = 3."},
+{type:"check",q:"Robot facing UP. ROTATE_RIGHT() ROTATE_RIGHT() ROTATE_RIGHT() MOVE_FORWARD()  Where does it move?",opts:["one square left","one square right","one square down","one square up"],a:0,e:"3 rights = 1 left. From facing up, a left turn faces left, then it moves one square left."}
+]}
+);

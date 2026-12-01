@@ -274,6 +274,10 @@ label.chk{display:inline-flex;gap:6px;align-items:center;background:var(--panel2
 <button class="btn sec" onclick="apxQuick('aponly')">AP-style only</button>
 <button class="btn sec" onclick="openRef()">AP Reference Sheet</button>
 </div>
+<div class="row" style="margin-top:10px">
+<button class="btn good" onclick="show('learn');openLesson('cram')">⚡ Last-Minute Cram (10 min)</button>
+<button class="btn sec" onclick="show('learn');openLesson('minus')">Minus Math: i--, length - 1, length - i</button>
+</div>
 </div>
 <div class="card">
 <h2>Unit 6: Lists, Loops & Traversals</h2>
@@ -406,7 +410,7 @@ __APL__
 const QDATA = __QDATA__;
 const LESSONS = __LESSONS__;
 const MISTAKES = __MISTAKES__;
-const TOPICS = {lists:"Lists (App Lab)",aplists:"AP Pseudocode Lists",while:"While Loops",for:"For Loops",repeat:"REPEAT & AP Loops",trav:"Traversals",pattern:"Filter / Map / Reduce",bugs:"Debugging & Off-by-One",random:"Random & Simulation",applab:"App Lab Apps & Data",concept:"Concepts & Vocab",mixed:"Boss Mix (Hardest)",output:"Output & Display Format",errors:"Errors & What Happens",aprobot:"AP: Robot Grid",apalgo:"AP: Algorithms & Flowcharts",aptrace:"AP: Code Tracing (Blocks)",apdata:"AP: Data, Simulations & Testing"};
+const TOPICS = {lists:"Lists (App Lab)",aplists:"AP Pseudocode Lists",while:"While Loops",for:"For Loops",repeat:"REPEAT & AP Loops",trav:"Traversals",pattern:"Filter / Map / Reduce",bugs:"Debugging & Off-by-One",random:"Random & Simulation",applab:"App Lab Apps & Data",concept:"Concepts & Vocab",mixed:"Boss Mix (Hardest)",output:"Output & Display Format",minus:"Minus Math (i--, length - 1)",errors:"Errors & What Happens",aprobot:"AP: Robot Grid",apalgo:"AP: Algorithms & Flowcharts",aptrace:"AP: Code Tracing (Blocks)",apdata:"AP: Data, Simulations & Testing"};
 const APT=["aprobot","apalgo","aptrace","apdata"];
 QDATA.forEach((q,i)=>q.id="q"+i);
 
@@ -763,7 +767,7 @@ function renderLearn(){
   h+=`<div class="blk"><div class="lfoot"><div class="row">${idx>0?`<button class="btn sec" onclick="openLesson('${LESSONS[idx-1].id}')">← ${LESSONS[idx-1].title}</button>`:""}</div>
   <div class="row"><button class="btn sec" onclick="toggleDone('${L.id}')">${S.learnDone[L.id]?"✓ Marked done":"Mark lesson done"}</button><button class="btn" onclick="startTopic('${L.topic}')">Practice: ${TOPICS[L.topic]} (${nq} Q)</button>${idx<LESSONS.length-1?`<button class="btn sec" onclick="openLesson('${LESSONS[idx+1].id}')">${LESSONS[idx+1].title} →</button>`:""}</div></div></div>`;
   document.getElementById("lmain").innerHTML=h;
-  L.blocks.forEach((b,k)=>{if(b.type==="trace")drawTrace(L.id+"_"+k);if(b.type==="listlab")labDraw();});
+  L.blocks.forEach((b,k)=>{if(b.type==="trace")drawTrace(L.id+"_"+k);if(b.type==="listlab")labDraw();if(b.type==="minuslab")mlReset();});
 }
 function openLesson(id){curLesson=id;S.curLesson=id;save();renderLearn();window.scrollTo(0,0);}
 function toggleDone(id){S.learnDone[id]=!S.learnDone[id];save();renderLearn();}
@@ -773,6 +777,14 @@ function renderBlock(b,id){
   case "rules":return `<div class="blk"><h4>Key rules</h4><ol class="rules">${b.items.map(x=>`<li><div>${x}</div></li>`).join("")}</ol></div>`;
   case "p":return `<div class="blk">${b.html}</div>`;
   case "apdemo":return renderApDemo(b);
+  case "minuslab":return `<div class="blk"><h4>Minus Lab: see exactly which box it points to</h4>
+<div class="lab-ctl"><select id="mlList" onchange="mlReset()"><option value="0">["a", "b", "c", "d", "e"] (length 5)</option><option value="1">[4, 8, 15, 16] (length 4)</option><option value="2">[10, 20, 30, 40, 50, 60] (length 6)</option></select>
+<select id="mlMode" onchange="mlReset()">${ML_MODES.map((m,k)=>`<option value="${k}">${esc(m.label)}</option>`).join("")}</select></div>
+<pre class="code js" id="mlCode" style="margin:6px 0"></pre>
+<div id="mlBoxes"></div>
+<div class="lab-msg" id="mlMsg" style="font-size:15px;min-height:24px"></div>
+<div class="row" style="margin:8px 0"><button class="btn" onclick="mlStep()">Step ▶</button><button class="btn sec" onclick="mlAll()">Show every step</button><button class="btn sec" onclick="mlReset()">Reset</button></div>
+<div id="mlTable"></div><div class="muted" style="font-size:13px">Console:</div><div class="out" id="mlOut" style="min-height:40px"></div></div>`;
   case "grid":return `<div class="blk">${b.title?`<h4>${b.title}</h4>`:""}<div class="fig">${drawGrid(b.grid,{path:b.path})}</div>${b.html?`<div>${b.html}</div>`:""}</div>`;
   case "fig":return `<div class="blk">${b.title?`<h4>${b.title}</h4>`:""}<div class="fig">${b.svg}</div>${b.html?`<div>${b.html}</div>`:""}</div>`;
   case "listvis":return `<div class="blk"><h4>Picture it</h4><pre class="code ${b.base?"ap":"js"}" style="margin-top:0">${hl(b.title,!!b.base)}</pre>${boxes(b.items,b.base)}<div class="muted" style="font-size:13px">Small numbers = index (${b.base?"AP starts at 1":"App Lab starts at 0"})</div></div>`;
@@ -938,7 +950,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRef();});
 
 /* ---------- AP-style test engine ---------- */
 let X=null;S.apx=S.apx||[];
-const CST=["lists","while","for","repeat","trav","pattern","bugs","random","applab","concept","mixed","output","errors"];
+const CST=["lists","while","for","repeat","trav","pattern","bugs","random","applab","concept","mixed","output","errors","minus"];
 function apxPool(kind){
   if(kind==="real")return QDATA.slice();
   if(kind==="miss")return QDATA.filter(q=>S.mistakes[q.id]);
@@ -952,10 +964,10 @@ function apxBalanced(pool,n,kind){
   if(kind==="real"){// like the real Unit 6 test (per classmates): AP review style on lists + loops, exactly 1 robot, a bit easier
     const r=Math.round,easyFirst=a=>[...a.filter(q=>q.d>=3),...a.filter(q=>q.d<3)];Object.keys(by).forEach(k=>by[k]=easyFirst(by[k]));
     out=[...take("aprobot",1),...take("aptrace",r(n*.22)),...take("aplists",r(n*.17)),...take("apalgo",r(n*.11)),...take("apdata",r(n*.11)),...take("repeat",r(n*.06)),...take("output",r(n*.06)),...take("errors",r(n*.06))];
-    const rest=seenLast(["lists","trav","for","while","pattern"].flatMap(t=>(by[t]||[]).filter(q=>q.d<3)));while(out.length<n&&rest.length)out.push(rest.pop());}
+    const rest=seenLast(["lists","trav","for","while","pattern","minus"].flatMap(t=>(by[t]||[]).filter(q=>q.d<3)));while(out.length<n&&rest.length)out.push(rest.pop());}
   else if(kind==="sim"){// ~75% Code Studio App Lab, ~25% AP pseudocode, robot at most 1
     const r=Math.round;out=[...take("aprobot",n>=15?1:0),...take("output",r(n*.15)),...take("errors",r(n*.15)),...take("aptrace",r(n*.08)),...take("aplists",r(n*.04)),...take("apalgo",r(n*.04)),...take("apdata",r(n*.04))];
-    const rest=seenLast(["lists","trav","pattern","for","while","bugs","applab","random","repeat","mixed","concept"].flatMap(t=>by[t]||[]));while(out.length<n&&rest.length)out.push(rest.pop());}
+    const rest=seenLast(["lists","trav","pattern","for","while","bugs","applab","random","repeat","mixed","concept","minus"].flatMap(t=>by[t]||[]));while(out.length<n&&rest.length)out.push(rest.pop());}
   else{const cap={aprobot:Math.max(1,Math.round(n*.1))};const keys=Object.keys(by);let i=0,guard=0;
     while(out.length<n&&guard++<5000){const k=keys[i++%keys.length];if(!by[k].length)continue;if(cap[k]!==undefined&&out.filter(q=>q.t===k).length>=cap[k])continue;out.push(by[k].pop());}
     if(out.length<n){const rest=seenLast(Object.values(by).flat());while(out.length<n&&rest.length)out.push(rest.pop());}}
@@ -1109,6 +1121,38 @@ const DEMOS=[];
 function renderApDemo(b){const k=DEMOS.push(b)-1;return `<div class="blk apdemo"><h4>${b.title||"Try it"}</h4>${b.grid?`<div class="fig">${drawGrid(b.grid)}</div>`:""}${codeBlock(b.code,true,b.blk)}<button class="try" onclick="runDemo(${k})">▶ Run it</button><div class="out" id="demo${k}" style="display:none;margin-top:8px"></div><div id="demof${k}"></div>${b.note?`<p class="muted" style="margin:8px 0 0">${b.note}</p>`:""}</div>`;}
 function runDemo(k){const b=DEMOS[k];const r=APL.run(b.code,{grid:b.grid});const o=document.getElementById("demo"+k);o.style.display="block";o.textContent=(r.out.join("\n")||"")+(r.err?((r.out.length?"\n":"")+(r.kind==="INFINITE"?"⚠ ":"❌ ")+r.err):"")||(b.grid?"(robot moved)":"(no output)");
   if(b.grid&&r.world){const w=r.world;const path=w.moves.map(m=>[m[0],m[1]]).filter((p,i,a)=>i===0||p[0]!==a[i-1][0]||p[1]!==a[i-1][1]);document.getElementById("demof"+k).innerHTML=`<div class="fig">${drawGrid(b.grid,{bot:[w.r,w.c,w.d],path:path.length>1?path:null,pathColor:"#1f4fd1",mid:"d"+k})}</div>`;}}
+
+
+/* ---------- Minus Lab ---------- */
+const ML_LISTS=[["a","b","c","d","e"],[4,8,15,16],[10,20,30,40,50,60]];
+const ML_MODES=[
+ {label:"list[list.length - 1]  (last element)",ap:0,code:L=>"console.log(list[list.length - 1]);",steps:L=>[{i:null,expr:`${L.length} - 1`,idx:L.length-1}]},
+ {label:"list[list.length - 2]  (second-to-last)",ap:0,code:L=>"console.log(list[list.length - 2]);",steps:L=>[{i:null,expr:`${L.length} - 2`,idx:L.length-2}]},
+ {label:"backward loop: i = length - 1; i >= 0; i--",ap:0,code:L=>"for (var i = list.length - 1; i >= 0; i--) {\n  console.log(list[i]);\n}",steps:L=>{const s=[];for(let i=L.length-1;i>=0;i--)s.push({i,expr:`i = ${i}`,idx:i});return s;},end:L=>"After the last pass, i-- makes i = -1. The check -1 >= 0 is false, so the loop stops."},
+ {label:"TRAP: i = list.length; i >= 0; i--",ap:0,code:L=>"for (var i = list.length; i >= 0; i--) {\n  console.log(list[i]);\n}",steps:L=>{const s=[];for(let i=L.length;i>=0;i--)s.push({i,expr:`i = ${i}`,idx:i});return s;},end:L=>"It starts at list.length, a box that doesn't exist, so the FIRST thing printed is undefined."},
+ {label:"TRAP: i = length - 1; i > 0; i--",ap:0,code:L=>"for (var i = list.length - 1; i > 0; i--) {\n  console.log(list[i]);\n}",steps:L=>{const s=[];for(let i=L.length-1;i>0;i--)s.push({i,expr:`i = ${i}`,idx:i});return s;},end:L=>"With > 0, the check 0 > 0 is false, so index 0 (the FIRST element) is never printed."},
+ {label:"list[list.length - i]  with i = 1 … length",ap:0,code:L=>"for (var i = 1; i <= list.length; i++) {\n  console.log(list[list.length - i]);\n}",steps:L=>{const s=[];for(let i=1;i<=L.length;i++)s.push({i,expr:`${L.length} - ${i}`,idx:L.length-i});return s;},end:L=>"i = 1 gives the last box and i = length gives box 0. This walks the list BACKWARD."},
+ {label:"TRAP: list[list.length - i]  with i = 0 … length - 1",ap:0,code:L=>"for (var i = 0; i < list.length; i++) {\n  console.log(list[list.length - i]);\n}",steps:L=>{const s=[];for(let i=0;i<L.length;i++)s.push({i,expr:`${L.length} - ${i}`,idx:L.length-i});return s;},end:L=>"When i = 0, length - 0 = length, a box that doesn't exist, so it prints undefined first. And box 0 is never reached."},
+ {label:"list[list.length - 1 - i]  with i = 0 … length - 1 (mirror)",ap:0,code:L=>"for (var i = 0; i < list.length; i++) {\n  console.log(list[list.length - 1 - i]);\n}",steps:L=>{const s=[];for(let i=0;i<L.length;i++)s.push({i,expr:`${L.length} - 1 - ${i}`,idx:L.length-1-i});return s;},end:L=>"length - 1 - i is the MIRROR of i: i = 0 is the last box, i = 1 is second-to-last … This is how you reverse a list."},
+ {label:"i -= 2 countdown: i = length - 1; i >= 0; i -= 2",ap:0,code:L=>"for (var i = list.length - 1; i >= 0; i -= 2) {\n  console.log(list[i]);\n}",steps:L=>{const s=[];for(let i=L.length-1;i>=0;i-=2)s.push({i,expr:`i = ${i}`,idx:i});return s;},end:L=>"i -= 2 skips every other box going backward. It stops when i drops below 0."},
+ {label:"AP: list[LENGTH(list)]  (last, AP starts at 1)",ap:1,code:L=>"DISPLAY(list[LENGTH(list)])",steps:L=>[{i:null,expr:`LENGTH = ${L.length}`,idx:L.length-1}]},
+ {label:"AP: list[LENGTH(list) - i + 1]  with i = 1 … LENGTH",ap:1,code:L=>"i ← 1\nREPEAT LENGTH(list) TIMES\n{\n  DISPLAY(list[LENGTH(list) - i + 1])\n  i ← i + 1\n}",steps:L=>{const s=[];for(let i=1;i<=L.length;i++)s.push({i,expr:`${L.length} - ${i} + 1`,idx:L.length-i});return s;},end:L=>"AP starts counting at 1, so the mirror needs + 1: i = 1 gives LENGTH (the last box)."}
+];
+let ML={k:0};
+function mlCur(){return {L:ML_LISTS[+document.getElementById("mlList").value],M:ML_MODES[+document.getElementById("mlMode").value]};}
+function mlBoxes(L,ap,hi,bad){return `<div class="boxes">`+L.map((v,i)=>`<div class="bx ${i===hi?"new":""}" style="${i===hi?"transform:scale(1.12)":""}"><span>${esc(fmtVal(v))}</span><i>${ap?i+1:i}</i></div>`).join("")+(bad?`<div class="bx gone"><span>???</span><i>${ap?bad+1:bad}</i></div>`:"")+`</div>`;}
+function mlReset(){const {L,M}=mlCur();ML={k:0,steps:M.steps(L),out:[]};document.getElementById("mlCode").innerHTML=hl(M.code(L),!!M.ap);document.getElementById("mlCode").className="code "+(M.ap?"ap":"js");
+  document.getElementById("mlBoxes").innerHTML=mlBoxes(L,M.ap,-1);document.getElementById("mlMsg").innerHTML=`Small numbers = index (${M.ap?"AP starts at 1":"App Lab starts at 0"}). length = ${L.length}. Hit <b>Step</b>.`;document.getElementById("mlTable").innerHTML="";document.getElementById("mlOut").textContent="";}
+function mlDesc(L,M,s){const ok=s.idx>=0&&s.idx<L.length;const shown=M.ap?s.idx+1:s.idx;const val=ok?fmtVal(L[s.idx]):(M.ap?"ERROR":"undefined");
+  return {ok,val,txt:(s.i!==null?`i = ${s.i} → `:"")+(s.expr.startsWith("i =")?`index ${shown}`:`${s.expr} = ${shown}`)+` → ${ok?"list["+shown+"] = "+val:"box "+shown+" doesn't exist → "+val}`};}
+function mlStep(){const {L,M}=mlCur();if(!ML.steps)mlReset();if(ML.k>=ML.steps.length){document.getElementById("mlMsg").innerHTML="Done. "+(M.end?M.end(L):"")+" <b>Reset</b> to watch again.";return;}
+  const s=ML.steps[ML.k++];const d=mlDesc(L,M,s);ML.out.push(d.val);
+  document.getElementById("mlBoxes").innerHTML=mlBoxes(L,M.ap,d.ok?s.idx:-1,d.ok?0:(s.idx>=L.length?s.idx:0));
+  document.getElementById("mlMsg").innerHTML=(d.ok?"":"⚠ ")+esc(d.txt)+(ML.k===ML.steps.length&&M.end?"<br><span class='muted'>"+esc(M.end(L))+"</span>":"");
+  document.getElementById("mlOut").textContent=M.ap?ML.out.join(" "):ML.out.join("\n");}
+function mlAll(){const {L,M}=mlCur();mlReset();const rows=ML.steps.map(s=>{const d=mlDesc(L,M,s);return `<tr><td>${s.i===null?"—":s.i}</td><td><code>${esc(s.expr)}</code></td><td>${M.ap?s.idx+1:s.idx}</td><td style="${d.ok?"":"color:var(--bad)"}">${esc(d.val)}</td></tr>`;}).join("");
+  document.getElementById("mlTable").innerHTML=`<table class="tbl"><tr><th>i</th><th>math</th><th>index</th><th>element</th></tr>${rows}</table>`+(M.end?`<p class="muted" style="margin:4px 0 8px">${esc(M.end(L))}</p>`:"");
+  ML.k=ML.steps.length;ML.out=ML.steps.map(s=>mlDesc(L,M,s).val);document.getElementById("mlOut").textContent=M.ap?ML.out.join(" "):ML.out.join("\n");document.getElementById("mlMsg").innerHTML="All steps shown.";}
 
 /* ---------- init ---------- */
 buildTopicChecks();renderVocab();updateBadge();renderHome();
