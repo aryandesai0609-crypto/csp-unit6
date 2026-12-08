@@ -92,6 +92,7 @@ ul.idea{padding-left:20px;margin:0} ul.idea li{margin:7px 0}
 .pitem input{margin-top:5px;transform:scale(1.3)}
 .pwhen{font-weight:700;color:var(--acc);font-size:14px}
 .pitem:has(input:checked){background:var(--okb);border-color:#b2dfbe}
+.must{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:20px;background:#ffd8d8;color:#a61e1e;letter-spacing:.03em}
 @media (max-width:640px){main{padding:10px}.choice{min-width:56px;padding:10px 14px}}
 </style>
 </head>
@@ -645,6 +646,48 @@ const VOCAB = [
 ];
 const UNITS = ["Unit 1","Unit 2","Unit 3","Unit 4","Unit 6","Unit 10","Extra (on review)"];
 
+const MUST = {
+"Bit":"#13, #17: you need \"n bits = 2^n values, +1 bit doubles\" to pick the answer.",
+"Binary":"#18: you have to convert 1001010 to decimal (64+8+2 = 74).",
+"Decimal":"#6, #18, #19: every conversion question says \"decimal (base 10)\".",
+"Hexadecimal":"#19: hex 56 means 5x16+6 = 86. You can't do it without knowing base 16.",
+"ASCII":"#18, #19: you have to know letters are numbers (A = 65).",
+"Overflow Error":"#6: all 4 choices are vocab (overflow, round-off, lossy, floating-point). You must know which is which.",
+"Round-off Error":"#6: the main wrong answer. Round-off = decimals that can't be exact, NOT \"too big.\"",
+"Lossless Compression":"#22, #41: \"can you get the exact original back?\" decides it.",
+"Lossy Compression":"#6, #11, #22: lower quality = lossy / fewer bits per second.",
+"Data vs Metadata":"#4, #35: the whole question is \"data or metadata?\"",
+"Protocol":"#31, #40: \"different manufacturers can talk because of standard protocols.\"",
+"IP Address":"#38: \"what happens when a new device connects?\" means it gets an IP address.",
+"Packet":"#12: files are split into packets and reassembled.",
+"Domain Name System (DNS)":"#14: subdomains add a name on the LEFT (about.example.com).",
+"Fault Tolerant":"#40: \"fault-tolerant routing\" = still works when connections fail.",
+"Redundancy":"#33, #34, #40: extra paths are why you have to cut more than 1 connection.",
+"Digital Divide":"#5: you need to know it's about ACCESS to pick the LEAST helpful fix.",
+"Copyright":"#15: compared against Creative Commons.",
+"Creative Commons":"#15: you need to know it gives permission to share/modify.",
+"Cookie":"#24, #39: cookies track you (privacy) and get deleted in anonymous windows.",
+"Private / Anonymous Browsing":"#24: you need to know it only clears YOUR computer's history/cookies.",
+"Phishing":"#43: you have to recognize what a phishing attack looks like.",
+"Digital Certificate":"#37: certificates verify who owns encryption keys.",
+"Certificate Authority":"#37: the trusted group that issues certificates.",
+"Simulation":"#2, #8, #44, #58: four questions on why use one and its limits.",
+"Linear Search":"#55: compared against binary search.",
+"Binary Search":"#47, #55, #63: needs SORTED data and halves the list each step.",
+"Reasonable Time":"#61: n^2 = polynomial = reasonable.",
+"Unreasonable Time":"#3, #32, #61, #65: exponential = unreasonable, and that's when to use a heuristic.",
+"Heuristic":"#3, #32, #69: a good-enough answer when the exact one is too slow.",
+"Undecidable Problem":"#45, #57, #59, #65: no algorithm can solve ALL cases. It's not just slow.",
+"Assignment Operator":"#54, #70: \"b ← x + b\" means compute the right side, then store it.",
+"MOD":"#51: \"num MOD 2 = 1\" means odd.",
+"Logical Operator":"#49: AND means BOTH conditions must be true.",
+"RANDOM(a, b)":"#48, #60, #68: includes both ends, and sums go from min+min to max+max.",
+"Procedure":"#25, #53, #62, #67: you have to read what a procedure does.",
+"Parameter / Argument / RETURN":"#62, #67: the procedure must RETURN the value. #25, #28: parameters control the moves.",
+"Index":"#50: AP lists and strings start at index 1."
+};
+VOCAB.forEach(v=>{ v.need = MUST[v.t] || ""; v.lvl = MUST[v.t] ? 1 : (v.rq.length ? 2 : 3); });
+
 const TOPICS = ["Data & Binary","Data Analysis","Internet","Impact & Security","Simulations","Algorithms","Programming"];
 const LS = "csp_sem1_final_v1";
 const store = (()=>{ try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return localStorage; }catch(e){ const m={}; return {getItem:k=>m[k]||null,setItem:(k,v)=>{m[k]=v},removeItem:k=>{delete m[k]}}; } })();
@@ -677,9 +720,13 @@ function home(){
   const ts = topicStats(REVIEW.concat(TWINS));
   app.innerHTML = `
   <div class="card"><h2>Your study plan</h2>
-  ${PUB?`<p class="mut">Final: <b>Thursday Dec 10</b>. Semester 1 AP Review (AP Classroom, 70 pts) due <b>Wednesday 11:45 PM</b>. Check things off as you go. Your progress saves in this browser.</p><div class="plan"><label class="pitem"><input type="checkbox" data-p="t1"><div><div class="pwhen">Tonight (Tue), after math</div><div><b>Optional, 25 min, only after your math studying.</b> Learn lesson 0 (reading long questions, 10 min), then Vocab Flashcards for Unit 4 and Unit 6 (15 min).</div></div></label><label class="pitem"><input type="checkbox" data-p="w1"><div><div class="pwhen">Wed, block 1 (about 60 min)</div><div>Learn lessons <b>8 then 7</b> (programming: your weakest). Do every Try it. Don't move on until each lesson says "You've got it."</div></div></label><label class="pitem"><input type="checkbox" data-p="w2"><div><div class="pwhen">Wed, block 2 (about 30 min)</div><div>Learn lessons <b>3</b> (Internet) and <b>1</b> (Data &amp; Binary).</div></div></label><label class="pitem"><input type="checkbox" data-p="w3"><div><div class="pwhen">Wed, block 3 (about 40 min)</div><div>Learn lessons <b>2, 4, 5, 6</b> (they're shorter).</div></div></label><label class="pitem"><input type="checkbox" data-p="w4"><div><div class="pwhen">Wed, block 4 (about 90 min)</div><div>Do the real <b>Semester 1 AP Review in AP Classroom</b> (70 questions). Use Q-T-F-P-E-R on every long one. Screenshot your name + score and submit it on Canvas <b>by 11:45 PM</b> (70 points).</div></div></label><label class="pitem"><input type="checkbox" data-p="w5"><div><div class="pwhen">Wed, block 5 (about 30 min)</div><div>For every question you missed: read its explanation (Final Review tab in the offline file), then do its twin. Then a <b>Vocab Quiz</b> on "Only terms on the review" until you hit 90%.</div></div></label><label class="pitem"><input type="checkbox" data-p="h1"><div><div class="pwhen">Thu morning (20-30 min)</div><div>One <b>18-question Test Sim</b> (twins, Focus off, 1.4 min pace), then <b>My Mistakes</b> Quick Review, then skim the <b>Cheat Sheet</b>. Charge your Chromebook.</div></div></label></div>
+  ${PUB?`<p class="mut">Final: <b>Thursday Dec 10</b>. Semester 1 AP Review (AP Classroom, 70 pts) due <b>Wednesday 11:45 PM</b>. Check things off as you go. Your progress saves in this browser.</p><div class="plan"><label class="pitem"><input type="checkbox" data-p="t1"><div><div class="pwhen">Tonight (Tue), after math</div><div><b>Optional, 25 min, only after your math studying.</b> Learn lesson 0 (reading long questions, 10 min), then Vocab Flashcards on <b>MUST-KNOW only</b> (15 min).</div></div></label><label class="pitem"><input type="checkbox" data-p="w1"><div><div class="pwhen">Wed, block 1 (about 60 min)</div><div>Learn lessons <b>8 then 7</b> (programming: your weakest). Do every Try it. Don't move on until each lesson says "You've got it."</div></div></label><label class="pitem"><input type="checkbox" data-p="w2"><div><div class="pwhen">Wed, block 2 (about 30 min)</div><div>Learn lessons <b>3</b> (Internet) and <b>1</b> (Data &amp; Binary).</div></div></label><label class="pitem"><input type="checkbox" data-p="w3"><div><div class="pwhen">Wed, block 3 (about 40 min)</div><div>Learn lessons <b>2, 4, 5, 6</b> (they're shorter).</div></div></label><label class="pitem"><input type="checkbox" data-p="w4"><div><div class="pwhen">Wed, block 4 (about 90 min)</div><div>Do the real <b>Semester 1 AP Review in AP Classroom</b> (70 questions). Use Q-T-F-P-E-R on every long one. Screenshot your name + score and submit it on Canvas <b>by 11:45 PM</b> (70 points).</div></div></label><label class="pitem"><input type="checkbox" data-p="w5"><div><div class="pwhen">Wed, block 5 (about 30 min)</div><div>For every question you missed: read its explanation (Final Review tab in the offline file), then do its twin. Then a <b>Vocab Quiz</b> on <b>MUST-KNOW only</b> until you get them all right, then one pass on "Everything on the review."</div></div></label><label class="pitem"><input type="checkbox" data-p="h1"><div><div class="pwhen">Thu morning (20-30 min)</div><div>One <b>18-question Test Sim</b> (twins, Focus off, 1.4 min pace), then <b>My Mistakes</b> Quick Review, then skim the <b>Cheat Sheet</b>. Charge your Chromebook.</div></div></label></div>
+  <div class="key" style="margin-top:12px"><b>Short on time Wednesday? Do it in this order and stop wherever you run out:</b><ol style="margin:6px 0 0"><li>AP Classroom review (it's 70 points and due that night)</li><li>Learn lessons 8 and 7 (programming)</li><li>Must-know vocab quiz</li><li>Learn lessons 3, 1, 6</li><li>Learn lessons 2, 4, 5 + review mistakes</li></ol></div>
+  <div class="key" style="margin-top:8px"><b>Rules that keep the plan from backfiring:</b><ul style="margin:6px 0 0"><li><b>Sleep by about 10:30 Wednesday.</b> Sleep is when your brain saves what you studied. Cramming past midnight loses more than it gains.</li><li><b>Don't open the Final Review answers before you do the AP Classroom review.</b> Learn first, then take it for real, then check what you missed.</li><li><b>Thursday morning = review only.</b> No new lessons. Just Test Sim, My Mistakes, and the Cheat Sheet.</li><li>Take a 10-minute break between blocks, away from screens.</li><li>Can't log in to AP Classroom? Canvas says to use the backup PDF, self-score it, and submit the PDF with your score in the comment.</li></ul></div>
   <h3>During the test</h3><ul><li>Run <b>Q-T-F-P-E-R</b> on every long question: read the question sentence first, circle NOT/LEAST/CANNOT, and predict before you look at the choices.</li><li>About <b>1.5 min per question</b>. LockDown means no going back, so do each one carefully once.</li><li>Code question? Make a <b>trace table</b> on scratch paper.</li><li>Never leave one blank. Eliminate, then pick.</li></ul>`:`<p class="mut">Final: <b>Thursday Dec 10</b>. Semester 1 AP Review (AP Classroom, 70 pts) due <b>Wednesday 11:45 PM</b>. Check things off as you go. Your progress saves in this browser.</p>
-  <div class="plan"><label class="pitem"><input type="checkbox" data-p="t1"><div><div class="pwhen">Tonight (Tue), after math</div><div><b>Optional, 25 min, only after your math studying.</b> Learn lesson 0 (reading long questions, 10 min), then Vocab Flashcards for Unit 4 and Unit 6 (15 min).</div></div></label><label class="pitem"><input type="checkbox" data-p="w1"><div><div class="pwhen">Wed, block 1 (about 60 min)</div><div>Learn lessons <b>8 then 7</b> (programming: your weakest). Do every Try it. Don't move on until each lesson says "You've got it."</div></div></label><label class="pitem"><input type="checkbox" data-p="w2"><div><div class="pwhen">Wed, block 2 (about 30 min)</div><div>Learn lessons <b>3</b> (Internet) and <b>1</b> (Data &amp; Binary).</div></div></label><label class="pitem"><input type="checkbox" data-p="w3"><div><div class="pwhen">Wed, block 3 (about 40 min)</div><div>Learn lessons <b>2, 4, 5, 6</b> (they're shorter).</div></div></label><label class="pitem"><input type="checkbox" data-p="w4"><div><div class="pwhen">Wed, block 4 (about 90 min)</div><div>Do the real <b>Semester 1 AP Review in AP Classroom</b> (70 questions). Use Q-T-F-P-E-R on every long one. Screenshot your name + score and submit it on Canvas <b>by 11:45 PM</b> (70 points).</div></div></label><label class="pitem"><input type="checkbox" data-p="w5"><div><div class="pwhen">Wed, block 5 (about 30 min)</div><div>For every question you missed: read its explanation (Final Review tab in the offline file), then do its twin. Then a <b>Vocab Quiz</b> on "Only terms on the review" until you hit 90%.</div></div></label><label class="pitem"><input type="checkbox" data-p="h1"><div><div class="pwhen">Thu morning (20-30 min)</div><div>One <b>18-question Test Sim</b> (twins, Focus off, 1.4 min pace), then <b>My Mistakes</b> Quick Review, then skim the <b>Cheat Sheet</b>. Charge your Chromebook.</div></div></label></div>
+  <div class="plan"><label class="pitem"><input type="checkbox" data-p="t1"><div><div class="pwhen">Tonight (Tue), after math</div><div><b>Optional, 25 min, only after your math studying.</b> Learn lesson 0 (reading long questions, 10 min), then Vocab Flashcards on <b>MUST-KNOW only</b> (15 min).</div></div></label><label class="pitem"><input type="checkbox" data-p="w1"><div><div class="pwhen">Wed, block 1 (about 60 min)</div><div>Learn lessons <b>8 then 7</b> (programming: your weakest). Do every Try it. Don't move on until each lesson says "You've got it."</div></div></label><label class="pitem"><input type="checkbox" data-p="w2"><div><div class="pwhen">Wed, block 2 (about 30 min)</div><div>Learn lessons <b>3</b> (Internet) and <b>1</b> (Data &amp; Binary).</div></div></label><label class="pitem"><input type="checkbox" data-p="w3"><div><div class="pwhen">Wed, block 3 (about 40 min)</div><div>Learn lessons <b>2, 4, 5, 6</b> (they're shorter).</div></div></label><label class="pitem"><input type="checkbox" data-p="w4"><div><div class="pwhen">Wed, block 4 (about 90 min)</div><div>Do the real <b>Semester 1 AP Review in AP Classroom</b> (70 questions). Use Q-T-F-P-E-R on every long one. Screenshot your name + score and submit it on Canvas <b>by 11:45 PM</b> (70 points).</div></div></label><label class="pitem"><input type="checkbox" data-p="w5"><div><div class="pwhen">Wed, block 5 (about 30 min)</div><div>For every question you missed: read its explanation (Final Review tab in the offline file), then do its twin. Then a <b>Vocab Quiz</b> on <b>MUST-KNOW only</b> until you get them all right, then one pass on "Everything on the review."</div></div></label><label class="pitem"><input type="checkbox" data-p="h1"><div><div class="pwhen">Thu morning (20-30 min)</div><div>One <b>18-question Test Sim</b> (twins, Focus off, 1.4 min pace), then <b>My Mistakes</b> Quick Review, then skim the <b>Cheat Sheet</b>. Charge your Chromebook.</div></div></label></div>
+  <div class="key" style="margin-top:12px"><b>Short on time Wednesday? Do it in this order and stop wherever you run out:</b><ol style="margin:6px 0 0"><li>AP Classroom review (it's 70 points and due that night)</li><li>Learn lessons 8 and 7 (programming)</li><li>Must-know vocab quiz</li><li>Learn lessons 3, 1, 6</li><li>Learn lessons 2, 4, 5 + review mistakes</li></ol></div>
+  <div class="key" style="margin-top:8px"><b>Rules that keep the plan from backfiring:</b><ul style="margin:6px 0 0"><li><b>Sleep by about 10:30 Wednesday.</b> Sleep is when your brain saves what you studied. Cramming past midnight loses more than it gains.</li><li><b>Don't open the Final Review answers before you do the AP Classroom review.</b> Learn first, then take it for real, then check what you missed.</li><li><b>Thursday morning = review only.</b> No new lessons. Just Test Sim, My Mistakes, and the Cheat Sheet.</li><li>Take a 10-minute break between blocks, away from screens.</li><li>Can't log in to AP Classroom? Canvas says to use the backup PDF, self-score it, and submit the PDF with your score in the comment.</li></ul></div>
   <h3>During the test</h3><ul><li>Run <b>Q-T-F-P-E-R</b> on every long question: read the question sentence first, circle NOT/LEAST/CANNOT, and predict before you look at the choices.</li><li>About <b>1.5 min per question</b>. LockDown means no going back, so do each one carefully once.</li><li>Code question? Make a <b>trace table</b> on scratch paper.</li><li>Never leave one blank. Eliminate, then pick.</li></ul>`}
   <p class="small mut">Your unit test scores were lowest in Unit 6 (lists/loops), Unit 4 (variables/conditionals/functions), and Unit 2 (Internet), so the <b>Programming</b> and <b>Internet</b> topics are the ones to drill hardest.</p>
   </div>
@@ -763,22 +810,24 @@ function resetLesson(id){ Object.keys(S.tries).filter(k=>k.startsWith(id+'-')).f
 
 // ---------- vocab ----------
 let VQ=null;
-function vocab(){ VQ = {mode:(VQ&&VQ.mode)||"list", grp:(VQ&&VQ.grp)||"All", onlyRev:VQ?VQ.onlyRev:false, defMode:(VQ&&VQ.defMode)||"teacher", i:0, flip:false, score:0, n:0, list:null}; renderVocab(); }
-function vPool(){ return VOCAB.filter(v=>(VQ.grp==="All"||v.u===VQ.grp) && (!VQ.onlyRev || v.rq.length)); }
+function vocab(){ VQ = {mode:(VQ&&VQ.mode)||"list", grp:(VQ&&VQ.grp)||"All", lvl:(VQ&&VQ.lvl)||"1", defMode:(VQ&&VQ.defMode)||"teacher", i:0, flip:false, score:0, n:0, list:null}; renderVocab(); }
+function vPool(){ return VOCAB.filter(v=>(VQ.grp==="All"||v.u===VQ.grp) && (VQ.lvl==="all" || (VQ.lvl==="1" ? v.lvl===1 : v.lvl<=2))).sort((a,b)=>a.lvl-b.lvl); }
 function vReset(){ VQ.list=null; VQ.i=0; VQ.score=0; VQ.n=0; VQ.flip=false; }
 function renderVocab(){
   const pool = vPool(); const known = pool.filter(v=>S.vknow[v.t]).length;
   const counts = UNITS.map(u=>`${u}: ${VOCAB.filter(v=>v.u===u).length}`).join(" | ");
   let h = `<div class="card lessonwrap"><h2>Vocab (${VOCAB.length} terms)</h2>
   <p>These come straight from <b>your teacher's vocab list for each unit</b> on Canvas (Units 1, 2, 3, 4, 6, 10). The "Extra" group has terms the Semester Review uses that aren't on a unit list. Each term shows the teacher's definition, then <b>in plain words</b>, then an example. Terms with <span class="chip" style="cursor:default">on review</span> show up in a review question.</p>
+  <div class="key"><b>What to focus on:</b> <span class="must">MUST KNOW</span> = ${VOCAB.filter(v=>v.lvl===1).length} terms where you can't answer the review question unless you know what the word means. Learn these 100%. <b>On review (not must-know)</b> = ${VOCAB.filter(v=>v.lvl===2).length} terms that show up, but the question gives you enough context to figure them out. <b>Unit list only</b> = ${VOCAB.filter(v=>v.lvl===3).length} terms not on this review: skim them once, since the final could still use a couple.</div>
   <p class="small mut">${counts}</p>
   <div class="row"><label>Unit <select id="vG">${["All"].concat(UNITS).map(t=>`<option ${t===VQ.grp?"selected":""}>${t}</option>`).join("")}</select></label>
-  <label><input type="checkbox" id="vR" ${VQ.onlyRev?"checked":""}> Only terms on the review</label>
+  <label>Show <select id="vR"><option value="1" ${VQ.lvl==="1"?"selected":""}>MUST-KNOW only (${VOCAB.filter(v=>v.lvl===1).length})</option><option value="2" ${VQ.lvl==="2"?"selected":""}>Everything on the review (${VOCAB.filter(v=>v.lvl<=2).length})</option><option value="all" ${VQ.lvl==="all"?"selected":""}>All unit vocab (${VOCAB.length})</option></select></label>
   <span class="small mut">${known}/${pool.length} marked "I know it"</span></div>
   <div class="row" style="margin-top:10px">${[["list","List"],["cards","Flashcards"],["quiz","Quiz me"]].map(([m,n])=>`<button class="btn ${VQ.mode===m?"":"ghost"}" onclick="VQ.mode='${m}';vReset();renderVocab()">${n}</button>`).join("")}
   ${VQ.mode==="quiz"?`<label class="small">Quiz shows <select id="vD"><option value="teacher" ${VQ.defMode==="teacher"?"selected":""}>teacher's definition</option><option value="plain" ${VQ.defMode==="plain"?"selected":""}>plain-words version</option></select></label>`:""}</div></div>`;
   if (VQ.mode==="list"){
-    h += UNITS.filter(u=>pool.some(v=>v.u===u)).map(u=>`<div class="card lessonwrap"><h3 style="margin-top:0">${u}</h3>${pool.filter(v=>v.u===u).map(v=>`<div class="vrow"><div style="flex:1"><b style="font-size:17px">${v.t}</b> ${v.rq.length?`<span class="chip" style="cursor:default">on review</span>`:""}
+    h += UNITS.filter(u=>pool.some(v=>v.u===u)).map(u=>`<div class="card lessonwrap"><h3 style="margin-top:0">${u}</h3>${pool.filter(v=>v.u===u).map(v=>`<div class="vrow"><div style="flex:1"><b style="font-size:17px">${v.t}</b> ${v.lvl===1?`<span class="must">MUST KNOW</span>`:""} ${v.rq.length?`<span class="chip" style="cursor:default">on review</span>`:`<span class="chip" style="cursor:default;background:#eee;color:#666">unit list only</span>`}
+      ${v.need?`<div class="small" style="color:#a61e1e;margin-top:2px"><b>Why you need it:</b> ${esc(v.need)}</div>`:""}
       <div class="small mut" style="margin-top:2px">Teacher: ${esc(v.d)}</div>
       <div style="margin-top:2px"><b>In plain words:</b> ${esc(v.p)}</div>
       ${v.e?`<div class="small">Example: ${esc(v.e)}</div>`:""}${v.rq.length?`<div class="small">Review: ${v.rq.map(rqChip).join(" ")}</div>`:""}</div>
@@ -787,7 +836,7 @@ function renderVocab(){
     if (!VQ.list){ const notK = pool.filter(v=>!S.vknow[v.t]); VQ.list = shuffle(notK.length?notK:pool); }
     const v = VQ.list[VQ.i];
     h += v ? `<div class="card lessonwrap"><p class="small mut">Card ${VQ.i+1} of ${VQ.list.length} - ${v.u} (cards marked "I know it" are skipped)</p>
-      <div class="flash" onclick="VQ.flip=!VQ.flip;renderVocab()">${VQ.flip?`<div style="max-width:700px"><div class="small mut">${v.t}</div><div style="font-size:19px;margin:8px 0"><b>${esc(v.p)}</b></div><div class="small mut">Teacher: ${esc(v.d)}</div>${v.e?`<div class="small" style="margin-top:6px">Example: ${esc(v.e)}</div>`:""}</div>`:`<div><div style="font-size:26px;font-weight:700">${v.t}</div><div class="small mut" style="margin-top:8px">Say what it means out loud, then click to flip</div></div>`}</div>
+      <div class="flash" onclick="VQ.flip=!VQ.flip;renderVocab()">${VQ.flip?`<div style="max-width:700px"><div class="small mut">${v.t}</div><div style="font-size:19px;margin:8px 0"><b>${esc(v.p)}</b></div><div class="small mut">Teacher: ${esc(v.d)}</div>${v.e?`<div class="small" style="margin-top:6px">Example: ${esc(v.e)}</div>`:""}${v.need?`<div class="small" style="margin-top:6px;color:#a61e1e">${esc(v.need)}</div>`:""}</div>`:`<div><div style="font-size:26px;font-weight:700">${v.t}</div>${v.lvl===1?`<span class="must">MUST KNOW</span>`:""}<div class="small mut" style="margin-top:8px">Say what it means out loud, then click to flip</div></div>`}</div>
       <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" onclick="VQ.i=Math.max(0,VQ.i-1);VQ.flip=false;renderVocab()">Back</button><button class="btn sec" onclick="VQ.i++;VQ.flip=false;renderVocab()">Still learning</button><button class="btn" id="vKnow">I know it</button></div></div>`
       : `<div class="card lessonwrap"><h3>Done with this set!</h3><button class="btn" onclick="vReset();renderVocab()">Go again</button></div>`;
     app.innerHTML = h; bindVocabCtl();
@@ -814,7 +863,7 @@ function renderVocab(){
 }
 function bindVocabCtl(){
   document.getElementById('vG').onchange=e=>{ VQ.grp=e.target.value; vReset(); renderVocab(); };
-  document.getElementById('vR').onchange=e=>{ VQ.onlyRev=e.target.checked; vReset(); renderVocab(); };
+  document.getElementById('vR').onchange=e=>{ VQ.lvl=e.target.value; vReset(); renderVocab(); };
   const vd=document.getElementById('vD'); if(vd) vd.onchange=e=>{ VQ.defMode=e.target.value; renderVocab(); };
   document.querySelectorAll('.vrow input[type=checkbox]').forEach(c=>c.onchange=()=>{ if(c.checked) S.vknow[c.dataset.t]=1; else delete S.vknow[c.dataset.t]; save(); });
 }
