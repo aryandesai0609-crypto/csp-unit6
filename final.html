@@ -76,6 +76,17 @@ details[open] summary{margin-bottom:6px}
 .lesson-row .lt{font-weight:700}
 .done-badge{margin-left:auto;font-size:12px;font-weight:700;color:var(--ok)}
 .predict{border:2px dashed var(--acc);border-radius:10px;padding:14px;text-align:center;margin:12px 0}
+.lessonwrap{font-size:16.5px;line-height:1.6}
+.lessonwrap p,.lessonwrap li{max-width:820px}
+.why{background:#f0f7ff;border-left:4px solid #4dabf7;border-radius:6px;padding:10px 14px;margin:8px 0}
+.lbl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:16px 0 6px}
+ul.idea{padding-left:20px;margin:0} ul.idea li{margin:7px 0}
+.try{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:#fcfcfe}
+.tq{margin-bottom:6px} .tq table{margin:6px 0;width:auto} .tq pre{margin:6px 0}
+.tchoice:disabled{cursor:default;opacity:1;color:inherit}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:20px;background:var(--acc2);color:var(--acc);text-decoration:none;margin:1px}
+.vrow{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.flash{min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;border:2px solid var(--acc);border-radius:14px;padding:20px;cursor:pointer;background:#fff}
 @media (max-width:640px){main{padding:10px}.choice{min-width:56px;padding:10px 14px}}
 </style>
 </head>
@@ -85,6 +96,7 @@ details[open] summary{margin-bottom:6px}
   <nav id="nav">
     <button data-v="home" class="on">Home</button>
     <button data-v="learn">Learn</button>
+    <button data-v="vocab">Vocab</button>
     <button data-v="review" id="navReview">Final Review (70)</button>
     <button data-v="twins">Twin Practice</button>
     <button data-v="test">Test Sim</button>
@@ -99,323 +111,502 @@ const TWINS = [{"id":"t01","rq":1,"topic":"Data Analysis","stem":"A public libra
 const KEYS = {"1":["Data Analysis","A database can only answer questions about fields it actually stores. No subscriber ID is stored, so nothing can be tracked per person."],"2":["Simulations","Simulations let you test designs cheaply and early, find safety problems, and show options to customers. All three are valid reasons."],"3":["Algorithms","If finding the perfect answer takes too long, a heuristic (good-enough, approximate answer) can speed it up."],"4":["Data Analysis","Data = the content itself (what the post says). Metadata = info about it (time, author, who commented). Topics need the content."],"5":["Impact & Security","The digital divide is about ACCESS. Moving forms online only helps people who already have Internet, so it does the least."],"6":["Data & Binary","Overflow error: the answer needs more bits than you have. 5+3 = 8 = 1000 in binary, but only 3 bits fit, so it stores 000."],"7":["Data Analysis","You can combine stored fields (gender + state) to answer questions. You cannot answer about things not in the data (other majors, specific colleges)."],"8":["Simulations","Simulations do not need real data. They run on assumptions and random values, so 'won't work without real data' is the false statement."],"9":["Algorithms","Whether a program scales depends on time, memory, and storage, NOT on how many lines of code it has."],"10":["Data Analysis","Quantity available = 0 tells you an item is out of stock. Nothing about buyers or sales history is stored."],"11":["Data & Binary","Fewer bits per second = less detail = lower sound quality (lossy). Lossless compression never lowers quality."],"12":["Internet","Files are broken into packets, which can take different routes and arrive out of order, then get reassembled."],"13":["Data & Binary","Each extra bit doubles the number of values. 64 - 32 = 32 extra bits, so 2^32 times as many values."],"14":["Internet","A subdomain adds a name on the LEFT of the domain: about.example.com is inside example.com."],"15":["Impact & Security","Creative Commons = the creator gives permission ahead of time to share, use, or modify. It does not stop sharing."],"16":["Internet","Caching copies of pages makes loading faster, uses more storage, and can hurt privacy. It does not make other sites unreachable."],"17":["Data & Binary","Adding 1 bit doubles the values: 6 bits = 64, 7 bits = 128, so 2 times as many."],"18":["Data & Binary","1001010 = 64 + 8 + 2 = 74. Count from A = 65: 74 is J."],"19":["Data & Binary","Hex 56 = 5 x 16 + 6 = 86. G is 71, so 86 is 15 letters after G: V."],"20":["Data Analysis","The collar only records time, date, and location. Weather is never collected, so weather questions cannot be answered."],"21":["Impact & Security","An online newspaper's advantage is credibility (editors and fact-checking). Speed, reach, and low cost are true for social media too."],"22":["Data & Binary","Lossless = you can get the exact original back. Negative (255 - x) can be undone by doing 255 - x again."],"23":["Impact & Security","Moore's Law (speed doubles about every 2 years) helps companies set R&D goals. It does not give exact dates."],"24":["Impact & Security","Private/incognito mode only deletes local history and cookies. The network admin can still see traffic and viruses still work."],"25":["Programming","Trace the robot step by step. ROTATE_RIGHT 3 times = turning left once."],"26":["Programming","Nested loops with a changing n: track both position AND direction after every pass."],"27":["Programming","Draw it out: track the cursor position after every Draw call."],"28":["Programming","When the parameter is unknown, try p = 1, 2, 3... until the result matches a choice."],"29":["Algorithms","Look at how fast time GROWS, not the current time. Sorting goes up 100x for every 10x more customers, so it explodes."],"30":["Algorithms","Adding values one at a time (sequential) or in pairs (parallel) both give the right total. Parallel is just faster."],"31":["Internet","The Internet uses open, standard protocols (TCP/IP, HTTP), so devices from any manufacturer can talk."],"32":["Algorithms","Use a heuristic when an exact solution takes too long AND an approximate answer is good enough."],"33":["Internet","To cut a computer off, you must break every path. E has 3 direct connections, so you need to cut 3."],"34":["Internet","A direct link means no other computer sees the message. A and D can talk through just one computer (E)."],"35":["Data Analysis","Metadata (time, phone numbers) can predict call volume and map who calls whom. Finding words needs the voice data."],"36":["Impact & Security","Email is usually not encrypted, so emailing a card number is the riskiest. The other choices use encryption or secure systems."],"37":["Impact & Security","Digital certificates (from certificate authorities) verify who owns a public key. They have nothing to do with fault tolerance."],"38":["Internet","Every device that joins the Internet is given an IP address."],"39":["Impact & Security","Cookies can record browsing history and activity across sites, which is the biggest privacy risk."],"40":["Internet","Fault tolerant = redundant paths, so data still gets through when some connections fail."],"41":["Data & Binary","Compression always has trade-offs: file size vs. quality vs. time. Lossless files CAN be restored."],"42":["Impact & Security","A single-user license on many computers = software piracy (unethical and illegal)."],"43":["Impact & Security","Phishing asks you to click a link or type in private info. 'Call the number on your card' is the safe choice."],"44":["Simulations","Simulations simplify reality with assumptions, so results may not match the real world exactly."],"45":["Algorithms","Some problems are undecidable: no algorithm can solve them for every input (example: the halting problem)."],"46":["Algorithms","Distance = |num2 - num1|. Always test choices with a negative number (-3 and 4 should give 7)."],"47":["Algorithms","Binary search halves the list each check. 10,000 needs about 14 checks (2^14 = 16,384), so the closest answer is 15."],"48":["Programming","4 equal sections need 4 equally likely outcomes: RANDOM(1, 4). 1 = A, 2 = B, 3 or 4 = C/D."],"49":["Programming","AND needs BOTH parts true. <= 5 includes 5, but > 3.5 does NOT include 3.5."],"50":["Programming","AP lists and strings start at index 1: wordList[3] = \"ghi\", and its 2nd character is \"h\"."],"51":["Programming","num MOD 2 = 1 means odd. MOD gives the remainder."],"52":["Programming","Nested loops run x * y times, and swapping which loop is outside does not change the total."],"53":["Programming","Remove duplicates AFTER combining the lists, or duplicates shared between the two lists survive."],"54":["Programming","Inside IF (a = 0), a + 10 is always 10, so writing b <- 10 changes nothing."],"55":["Algorithms","Binary search's advantage grows as the list gets bigger. It only works on sorted lists."],"56":["Programming","Adding 1 to n forward or n down to 1 backward gives the same sum."],"57":["Algorithms","Undecidable = no algorithm can solve ALL instances (yes/no) correctly. It is not about being slow."],"58":["Simulations","Simulations leave out details to make the model easier to build, which is a limitation."],"59":["Algorithms","A problem is undecidable if there is at least one instance that no algorithm can answer correctly."],"60":["Programming","On pass i, RANDOM(1, i) is at most i. The 2nd number shown can only be 1 or 2."],"61":["Algorithms","17, 24, 35, 50 grow like n^2 (polynomial), which counts as reasonable time. Only exponential/factorial growth is unreasonable."],"62":["Programming","Set the counter to 0 BEFORE the loop. Resetting it inside the loop wipes out the count every time."],"63":["Algorithms","Binary search needs sorted data. Descending order and repeated values are still sorted."],"64":["Algorithms","To swap two things you need a temporary placeholder (like a temp variable): goats -> foxes, sheep -> goats, foxes -> sheep."],"65":["Algorithms","Some problems cannot be solved by any algorithm (undecidable)."],"66":["Programming","An IF / ELSE IF / ELSE chain matches three separate IFs when exactly one condition can be true."],"67":["Programming","The procedure has to keep asking while the input is invalid AND it has to RETURN the value. C forgets the RETURN."],"68":["Programming","Min = sum of all minimums (1+2+4 = 7). Max = sum of all maximums (3+5+8 = 16)."],"69":["Algorithms","Shortest route between places is an optimization problem that gets slow fast, so a heuristic helps."],"70":["Programming","Go line by line using the NEWEST values. Division happens before addition: d = 30 + 40/2 = 50."]};
 const PUB = REVIEW.length===0;
 const LESSONS = [
-{id:"L0", title:"How to read long questions", unit:"Do this first", mins:15, html:`
-<p><b>Why long questions trip you up:</b> by the time you reach the choices you've half-forgotten what was asked, your brain skims past small words like <b>NOT</b>, and two choices are nearly the same. None of that is about knowing CS. It's a reading process, and you can fix it with a routine.</p>
+{id:"L0", title:"How to read long questions", unit:"Do this first", mins:10, topic:null,
+ why:"Most of your mistakes on long questions come from reading them the wrong way, not from not knowing the CS. Fix the reading and you fix a lot of points.",
+ skills:[
+ {t:"The 6-step routine (Q-T-F-P-E-R)", rq:[], idea:[
+   "<b>Q - Question first.</b> Jump to the LAST sentence (the one with the ?). Read it before anything else.",
+   "<b>T - Trap words.</b> Circle NOT, CANNOT, LEAST, EXCEPT, only, all, always, best, and \"Select two\".",
+   "<b>F - Facts only.</b> Now read the setup. Pull out only the 2-4 facts the question needs. The rest is just a story.",
+   "<b>P - Predict.</b> Guess the answer in your head BEFORE you look at the choices.",
+   "<b>E - Eliminate.</b> Mark each choice T (true) or F (false), one at a time.",
+   "<b>R - Re-read.</b> Read the question sentence one more time. Does your pick answer THAT question?"],
+  ex:"<p>A 6-line story about a library database ends with: \"Which of the following <b>CANNOT</b> be determined using <b>only</b> the information in the database?\"</p><p><b>Q:</b> \"They want the thing that's impossible to find.\" <b>T:</b> CANNOT, only. <b>F:</b> The database stores date, title, branch, count. <b>P:</b> Anything about a specific person is impossible. <b>E:</b> Mark each choice T or F. <b>R:</b> Pick the one that's impossible.</p>",
+  tries:[
+   {q:"<p>\"A bakery tracks every order: the time, the items bought, and the price. The owner hired a student to build an ordering app. The student interviewed the staff, built a prototype, and tested it with three cashiers. Which of the following questions could <b>NOT</b> be answered using only the order data?\"</p><p><b>Before answering: what are you actually hunting for?</b></p>",
+    c:["A question the order data CAN answer","A question that needs info the order data doesn't have","Which development step the student was on","The best way to design the ordering app"], a:1,
+    w:"The question is the last sentence, and NOT flips it: you want something the data can NOT answer. The story about building the app is filler."},
+   {q:"In an I / II / III question you decide: Statement I is true, II is false, III is true. Which choice do you pick?",
+    c:["I only","I and II only","I and III only","I, II, and III"], a:2,
+    w:"Judge each numeral on its own first, then match. Since II is false, cross out every choice that has II in it."},
+   {q:"Two choices look almost the same: \"The game's speed <b>might</b> be improved by finding approximate solutions\" and \"The game's speed <b>cannot</b> be improved because computers only find exact solutions.\" What should you focus on?",
+    c:["Which choice is longer","Whether improving it is possible (might vs cannot)","Which one says \"game\" more times","Which one sounds more technical"], a:1,
+    w:"Put your finger on the words that are different. That difference IS the question."}
+  ]},
+ {t:"Special question types", rq:[], idea:[
+   "<b>NOT / LEAST / CANNOT:</b> three choices will be true. Mark them T, and the leftover one is the answer.",
+   "<b>\"Using only the data\":</b> list the fields first. If a choice needs a field that isn't on the list, it can't be answered.",
+   "<b>Code:</b> don't read it like a paragraph. Make a <b>trace table</b> (one column per variable) and update it line by line.",
+   "<b>Select two:</b> test every choice by itself. The two right answers can look totally different from each other.",
+   "<b>Time:</b> about 1.5 minutes per question. LockDown means no going back, so do the routine once, carefully."],
+  tries:[
+   {q:"A question asks which activity is <b>LEAST</b> likely to reduce the digital divide. After eliminating, three choices clearly would help. What do you pick?",
+    c:["The choice that helps the most","The one choice that would NOT really help","Any of the three that help","Skip it"], a:1,
+    w:"LEAST = the odd one out. The three helpful ones are the distractors."}
+  ]}
+ ]},
 
-<h3>The routine: Q - T - F - P - E - R</h3>
-<table>
-<tr><th>Step</th><th>What you do</th><th>Why</th></tr>
-<tr><td><b>Q</b>uestion first</td><td>Skip to the <b>last sentence</b> (the one with the question mark) and read it first. Say it in your own words: "They want: ___."</td><td>Now you read the setup <i>looking for something</i> instead of just reading.</td></tr>
-<tr><td><b>T</b>rap words</td><td>Mark: <mark class="trapR">NOT</mark> <mark class="trapR">CANNOT</mark> <mark class="trapR">LEAST</mark> <mark class="trapR">EXCEPT</mark> <mark class="trapY">only</mark> <mark class="trapY">always</mark> <mark class="trapY">all</mark> <mark class="trapY">every</mark> <mark class="trapY">best</mark> <mark class="trapY">most</mark> <mark class="trapY">Select two</mark></td><td>One missed NOT flips the whole question.</td></tr>
-<tr><td><b>F</b>acts only</td><td>Now read the setup. Pull out only the facts the question needs (bullet lists, numbers, code). Everything else is story. Jot the facts on scratch paper if you're allowed to.</td><td>Long stems are mostly a story. The question only needs 2-4 facts from it.</td></tr>
-<tr><td><b>P</b>redict</td><td><b>Before</b> looking at choices, guess the answer in a few words.</td><td>Stops a "sounds right" choice from pulling you in.</td></tr>
-<tr><td><b>E</b>liminate</td><td>Go through every choice and mark it <b>T</b> (true / works) or <b>F</b>. On a NOT/LEAST/CANNOT question, you're hunting for the odd one out.</td><td>Judging each choice on its own is way easier than comparing all four at once.</td></tr>
-<tr><td><b>R</b>e-read</td><td>Before you lock in, read the question sentence <b>one more time</b>. Does your choice answer <i>that</i> question?</td><td>Catches "true, but not what they asked."</td></tr>
-</table>
+{id:"L1", title:"Data & Binary", unit:"Unit 1 - Digital Information", mins:20, topic:"Data & Binary",
+ why:"Computers store everything as 0s and 1s. These questions test whether you can count with bits and know what happens when you run out.",
+ skills:[
+ {t:"How many values do bits make?", rq:[6,13,17], idea:[
+   "1 bit = 2 options (0 or 1).",
+   "<b>n bits = 2<sup>n</sup> values.</b> 3 bits = 8, 6 bits = 64, 7 bits = 128, 8 bits = 256.",
+   "Think of light switches: every extra switch <b>doubles</b> the patterns.",
+   "Adding 1 bit = 2 times as many. Adding k bits = 2<sup>k</sup> times as many."],
+  ex:"<p>6-bit IDs to 7-bit IDs: 1 extra bit, so <b>2 times</b> as many (64 to 128).</p><p>32-bit to 64-bit: 32 extra bits, so <b>2<sup>32</sup> times</b> as many. NOT 2 times, NOT 32 times.</p>",
+  tries:[
+   {q:"A school switches from 8-bit student IDs to 10-bit student IDs. What happens?", c:["2 more IDs are possible","2 times as many IDs","4 times as many IDs","10 times as many IDs"], a:2, w:"2 extra bits means 2 x 2 = 4 times as many (256 to 1,024)."},
+   {q:"How many different values can 5 bits represent?", c:["10","25","32","31"], a:2, w:"2<sup>5</sup> = 32. (31 is the biggest <i>value</i>, 0 to 31, but there are 32 different values.)"}
+  ]},
+ {t:"Binary to decimal (and ASCII)", rq:[18], idea:[
+   "Write the place values over the bits: <b>64 32 16 8 4 2 1</b> (right to left: 1, 2, 4, 8...).",
+   "Add up the places that have a 1.",
+   "ASCII: every letter has a number. <b>A = 65</b>, B = 66 ... Z = 90. Count up from A."],
+  ex:"<pre>64 32 16  8  4  2  1\n 1  0  0  1  0  1  0   = 64 + 8 + 2 = 74</pre><p>74 - 65 = 9 letters after A, which is <b>J</b>.</p><p><b>Backwards (decimal to binary):</b> 13 = 8 + 4 + 1, so 1101.</p>",
+  tries:[
+   {q:"What ASCII letter is binary 1000110? (A = 65)", c:["D","E","F","G"], a:2, w:"64 + 4 + 2 = 70. 70 - 65 = 5 letters after A: B C D E <b>F</b>."},
+   {q:"Which binary number equals 9?", c:["1010","1001","1100","0111"], a:1, w:"8 + 1 = 9, so 1001."}
+  ]},
+ {t:"Hexadecimal (base 16)", rq:[19], idea:[
+   "Digits go 0-9, then <b>A=10, B=11, C=12, D=13, E=14, F=15</b>.",
+   "Two-digit hex: <b>first digit x 16 + second digit</b>.",
+   "Then use ASCII if it asks for a letter."],
+  ex:"<p>Hex 56 = 5 x 16 + 6 = 80 + 6 = <b>86</b>. A=65, so 86 is 21 letters after A: <b>V</b>.</p><p>Hex 4D = 4 x 16 + 13 = 77 = <b>M</b>.</p>",
+  tries:[
+   {q:"Which letter is hex 52? (A = 65)", c:["R","P","S","Q"], a:0, w:"5 x 16 + 2 = 82. 82 - 65 = 17 letters after A, which is R."}
+  ]},
+ {t:"Overflow vs round-off errors", rq:[6], idea:[
+   "<b>Overflow:</b> the answer is too big for the bits you have, so it wraps around. Like an old car odometer going from 999 to 000.",
+   "<b>Round-off:</b> decimals can't be stored exactly, so they get slightly off (0.1 + 0.2 = 0.30000000000000004)."],
+  ex:"<p>3 bits holds 0-7. 5 + 3 = 8 = 1000 needs 4 bits. Only the last 3 bits are kept: 000, so the result is <b>0</b>. That's <b>overflow</b>.</p>",
+  tries:[
+   {q:"A program uses 3 bits for whole numbers. It adds 6 + 3 and gets 1. Why?", c:["Round-off error","Overflow error","Lossy compression","Floating-point approximation"], a:1, w:"6 + 3 = 9 = 1001. Only the last 3 bits (001) fit, so you get 1. Too big for the bits = overflow."}
+  ]},
+ {t:"Compression: lossless vs lossy", rq:[11,22,41], idea:[
+   "<b>Lossless:</b> the file gets smaller and you can get the <b>exact original</b> back (zip files).",
+   "<b>Lossy:</b> much smaller, but some detail is <b>gone forever</b> (JPG, MP3, streaming video).",
+   "Quick test: <b>can I undo it perfectly?</b> Yes = lossless. No = lossy.",
+   "Fewer bits per second = less detail = lower quality.",
+   "There are always <b>trade-offs</b> (size vs quality vs time). Compression is NOT encryption."],
+  ex:"<p>Making a photo negative (255 - each value) is <b>lossless</b>: do 255 - x again and you're back to the original. Turning it gray by averaging R, G, B is <b>lossy</b>: you can't get the colors back.</p>",
+  tries:[
+   {q:"Which change to an image is lossless?", c:["Averaging R, G, B to make it grayscale","Flipping the image left-to-right (mirror)","Deleting every other row of pixels","Saving it as a smaller JPG with less detail"], a:1, w:"Flip it again and you get the exact original back. The others destroy information."},
+   {q:"A student exports a podcast and it sounds worse than the original. What's a likely reason?", c:["It was saved with more bits per second","It was saved with lossless compression","It was saved with fewer bits per second","Copying any file always loses data"], a:2, w:"Fewer bits per second = less detail = worse sound. Lossless never lowers quality, and copying doesn't lose data."}
+  ]}
+ ]},
 
-<h3>Special question types</h3>
-<ul>
-<li><b>Near-identical choices.</b> Put your finger on the 1-3 words that are different between them. That difference <i>is</i> the question. Example: "<i>might</i> be improved" vs "<i>cannot</i> be improved" means "is this possible?"</li>
-<li><b>I / II / III questions.</b> Ignore the A-D choices at first. Mark each Roman numeral T or F by itself, <i>then</i> find the choice that matches. If you know II is false, cross out every choice that has II in it.</li>
-<li><b>"Using only the data / database" questions.</b> List the fields given (e.g., date, title, city, count). For each choice ask: "What field would I need?" If it needs a field that isn't on the list (like <i>who</i> bought it, <i>why</i>, or the weather), it can't be answered.</li>
-<li><b>NOT / LEAST / CANNOT questions.</b> Three choices will be true or reasonable. Mark them T, and the one left is your answer. Write a big "NOT" at the top of your scratch paper so you don't forget halfway.</li>
-<li><b>Code questions.</b> Don't read code like a paragraph. Make a <b>trace table</b> (one column per variable, one row per line or loop pass) and update it line by line.</li>
-<li><b>"Select two answers."</b> You need exactly two. Test every choice on its own, because both correct ones can look different from each other.</li>
-</ul>
+{id:"L2", title:"Data & Metadata", unit:"Unit 1 / Big Idea 2", mins:12, topic:"Data Analysis",
+ why:"These questions give you a list of what's stored and ask what you can or can't figure out from it.",
+ skills:[
+ {t:"Data vs metadata", rq:[4,35], idea:[
+   "<b>Data</b> = the thing itself: the message text, the photo, the voice on the call.",
+   "<b>Metadata</b> = info ABOUT the thing: time, date, who, where, file size, phone numbers.",
+   "Think of a letter: the letter inside is the <b>data</b>, and the envelope (to, from, postmark date) is the <b>metadata</b>.",
+   "Need to know what it <b>says or shows</b>? Data. Need <b>when, who, where, how many</b>? Metadata."],
+  ex:"<p>Social media: \"what topics people post about\" needs the post text = <b>data</b>. \"What time of day is busiest\" only needs post times = <b>metadata</b>.</p>",
+  tries:[
+   {q:"A photo app stores each photo plus the time, the GPS location, and the phone model. Which goal needs the <b>data</b> (the photos themselves)?", c:["Which city the most photos are taken in","The busiest time of day for photos","How many photos show a sunset","Which phone model is used most"], a:2, w:"You have to look at the picture to see a sunset. The rest is all metadata."},
+   {q:"A phone company stores call metadata: time and both phone numbers. Which goal can NOT be done with the metadata alone?", c:["Find calls where someone said the word \"money\"","List everyone a certain number called","Predict the busiest calling hours","Count calls per day"], a:0, w:"What someone <i>said</i> is in the voice data, not the metadata."}
+  ]},
+ {t:"Can this data answer the question?", rq:[1,7,10,20], idea:[
+   "<b>Step 1:</b> List every field that's stored.",
+   "<b>Step 2:</b> For each choice, ask \"Which fields would I need?\"",
+   "You CAN combine, count, compare, and average fields.",
+   "You CAN'T use a field that isn't stored. Usual missing ones: a specific <b>person</b>, <b>why</b>, <b>other groups</b> not in the data, <b>sales</b> (when only stock is stored), <b>weather</b>."],
+  ex:"<p>Movie database stores date, title, city, and count. \"How many movies did one subscriber buy?\" needs a <b>subscriber</b> field, and there isn't one, so it CANNOT be determined.</p>",
+  tries:[
+   {q:"A shoe store database stores: item ID, type, price, size, color, quantity in stock. Which CAN be determined?", c:["Which items are sold out right now","Which colors men buy more than women","How many shoes sold last month","Which type is most popular with kids"], a:0, w:"Quantity in stock = 0 means sold out. The others need customer or sales info that isn't stored."},
+   {q:"A smartwatch stores the time, heart rate, and steps every minute. Which can NOT be answered?", c:["Average steps per day","Whether heart rate goes up during walking","The most active hour of the day","Whether heart rate goes up after drinking coffee"], a:3, w:"Coffee isn't recorded anywhere. Everything else uses time, heart rate, and steps."}
+  ]}
+ ]},
 
-<h3>Worked example (twin #1)</h3>
-<div class="ex"><p class="small mut">A public library stores a daily summary... For each day the database stores: the day and date, the title of each book checked out, the branch, and the number of times each book was checked out at that branch that day. Which of the following <mark class="trapR">CANNOT</mark> be determined using only the information in the database?</p>
-<ol>
-<li><b>Q:</b> "They want: which thing is <i>impossible</i> to find from this database." (CANNOT = hunt for the odd one out.)</li>
-<li><b>F:</b> Fields = date, title, branch, count. That's it.</li>
-<li><b>P:</b> Anything about a specific <i>person</i> is impossible, since no card-holder info is stored.</li>
-<li><b>E:</b> branches for a title in a week: T (branch + date). Date with most checkouts: T (date + count). Books by one card-holder: <b>needs a person field, so F</b>. Books at a branch in a week: T.</li>
-<li><b>R:</b> "CANNOT be determined" matches the card-holder choice. Lock it in.</li>
-</ol></div>
+{id:"L3", title:"The Internet", unit:"Unit 2 - The Internet", mins:20, topic:"Internet",
+ why:"How data gets from one computer to another, and why the Internet keeps working when parts break.",
+ skills:[
+ {t:"IP addresses and protocols", rq:[31,38], idea:[
+   "The Internet = a network of networks (computers + routers connected by lots of paths).",
+   "Every device that connects gets an <b>IP address</b>, like a home mailing address.",
+   "A <b>protocol</b> = agreed-upon rules for communicating.",
+   "Internet protocols are <b>open and standard</b>, so ANY brand of device can talk to ANY other brand. No special hardware needed.",
+   "Know these: <b>IP</b> (addresses + routing), <b>TCP</b> (makes sure every packet arrives, resends missing ones), <b>UDP</b> (fast, no resending), <b>HTTP/HTTPS</b> (web pages), <b>DNS</b> (names to IP addresses)."],
+  tries:[
+   {q:"A new laptop connects to a coffee shop's Wi-Fi. What must it get so it can send and receive data on the Internet?", c:["A domain name","An IP address","A packet number","Its own website"], a:1, w:"Every device on the Internet needs an IP address so packets can be routed to it."},
+   {q:"A Dell laptop running a browser requests a page from a server made by a different company. Can they communicate?", c:["No, different brands use different protocols","Yes, but only with extra converter hardware","Only if the page is plain text","Yes, because the Internet uses open, standard protocols"], a:3, w:"Open standard protocols are the whole reason any device can talk to any other."}
+  ]},
+ {t:"Packets", rq:[12], idea:[
+   "A file is broken into small <b>packets</b>. Each one has the to/from address and a number.",
+   "Packets can take <b>different routes</b> and arrive <b>out of order</b>.",
+   "The receiver puts them back in order (<b>reassembles</b>). TCP asks again for any missing ones.",
+   "Picture mailing a puzzle in 50 numbered envelopes. They show up in any order, and you rebuild it using the numbers."],
+  tries:[
+   {q:"Which best describes how a web page file gets to your browser?", c:["It is sent as one piece along a line reserved just for you","It's split into packets that must all take the same path in order","It's split into packets that may take different routes and get reassembled","Your browser requests each packet one at a time, in order"], a:2, w:"Packets travel independently, can arrive out of order, and get put back together."}
+  ]},
+ {t:"DNS and domain names", rq:[14], idea:[
+   "<b>DNS</b> is like a phone book: it turns a name (example.com) into an IP address.",
+   "Read names from <b>right to left</b>: about.example.com = com, then example, then about.",
+   "A <b>subdomain</b> adds a name on the <b>LEFT</b>: about.example.com is inside example.com."],
+  tries:[
+   {q:"Which is a subdomain of games.com?", c:["games.com.net","play.games.com","games.org","mygames.com"], a:1, w:"play.games.com adds \"play\" on the left of games.com. The others are completely different domains."}
+  ]},
+ {t:"Fault tolerance and network diagrams", rq:[33,34,40], idea:[
+   "<b>Redundancy</b> = extra paths between computers.",
+   "<b>Fault tolerant</b> = it still works when some connections break, because packets get rerouted.",
+   "<b>\"Minimum connections to break so X can't reach Y\":</b> find the smallest set of lines that blocks EVERY path. Start by counting X's lines and Y's lines. If one of them has only 1 line, the answer is 1.",
+   "<b>\"Communicate without other computers seeing it\":</b> only possible with a <b>direct line</b>.",
+   "<b>\"Must go through at least 2 other computers\":</b> the shortest path has 2 or more computers in the middle."],
+  ex:"<pre>A - B    A - C    B - C    C - D</pre><p>To cut A off from D: D only has ONE line (C - D). Cut it, and you're done: <b>1</b>.</p><p>Can A and B talk privately? Yes, they have a direct line.</p>",
+  tries:[
+   {q:"Network: P-Q, P-R, Q-R, R-S. What is the minimum number of connections to break so P can't reach S?", c:["1","2","3","4"], a:0, w:"S has only one line (R-S). Breaking it cuts S off from everyone."},
+   {q:"An undersea cable breaks, but video calls between the two cities keep working. Why?", c:["DNS gives the call a new name","Packets get rerouted along other paths (redundancy)","Packets wait until the cable is fixed","The video gets compressed more"], a:1, w:"That's fault tolerance: redundant paths let packets go around the broken one."}
+  ]},
+ {t:"Caching", rq:[16], idea:[
+   "Saving copies of popular pages closer to users makes them load <b>faster</b>.",
+   "It costs more <b>storage</b> and can hurt <b>privacy</b> (they know what you visit).",
+   "It does NOT make other websites unreachable."],
+  tries:[
+   {q:"An Internet provider starts saving copies of each user's most-visited pages. What is LEAST likely to happen?", c:["Pages load faster","Servers need more storage","User privacy might be affected","Less popular websites can't be reached anymore"], a:3, w:"Caching only adds copies. It doesn't block anything."}
+  ]}
+ ]},
 
-<h3>Timing on a LockDown test</h3>
-<ul>
-<li>Budget about <b>1.5 minutes</b> per question. Short ones take 30 seconds, which banks time for the long ones.</li>
-<li>You can't go back, so <b>don't</b> rush a long question hoping to return to it. Do the routine once, properly.</li>
-<li>Stuck past 2 minutes? Eliminate what you can, pick from what's left, and move on.</li>
-</ul>
-<p class="key"><b>Practice it:</b> in Twin Practice, set <b>Show: Long questions only</b> and <b>Focus mode: Highlight + predict first</b>. The site hides the choices until you've read the question and made your prediction.</p>
-`},
+{id:"L4", title:"Impact, Privacy & Security", unit:"Big Idea 5", mins:15, topic:"Impact & Security",
+ why:"These questions are mostly common sense once you know the key words.",
+ skills:[
+ {t:"Digital divide", rq:[5], idea:[
+   "The <b>digital divide</b> = the gap between people who have computers, Internet, and skills and people who don't.",
+   "Things that HELP give <b>access or skills</b>: free Wi-Fi, lending hotspots, classes, open computer labs.",
+   "Things that DON'T help: putting more stuff online (people without Internet still can't get to it)."],
+  tries:[
+   {q:"Which is LEAST likely to reduce the digital divide?", c:["Lending Wi-Fi hotspots to families","Free computer classes at the library","Making all city forms online-only","Opening school labs at night"], a:2, w:"Online-only forms help people who already have Internet and leave everyone else further behind."}
+  ]},
+ {t:"Who can use creative work", rq:[15,42], idea:[
+   "<b>Copyright:</b> the creator owns it automatically. Others need permission.",
+   "<b>Creative Commons:</b> the creator gives permission <b>ahead of time</b> to share, use, or remix it (often with credit).",
+   "<b>Open source:</b> code anyone can see, use, and change.",
+   "<b>Freeware / shareware:</b> fine to download.",
+   "<b>Piracy (unethical):</b> one single-user license installed on lots of computers, or one paid login shared with a whole class."],
+  tries:[
+   {q:"Which is an unethical use of computing resources?", c:["Downloading freeware","Installing one single-user copy of software on 30 lab computers","Buying an app from an app store","Using a Creative Commons photo and giving credit"], a:1, w:"A single-user license covers one computer. Using it on 30 is piracy."},
+   {q:"An author wants anyone to be able to legally download and remix her e-book. What should she use?", c:["A Creative Commons license","Traditional copyright","Encrypting the file","Lossy compression"], a:0, w:"Creative Commons gives that permission up front."}
+  ]},
+ {t:"Moore's Law and credibility", rq:[21,23], idea:[
+   "<b>Moore's Law:</b> computing power roughly doubles about every 2 years.",
+   "Companies use it to <b>set goals and plan</b>. It does NOT predict exact dates.",
+   "<b>Credibility:</b> edited, fact-checked sources (newspapers, journals) are more trustworthy than social media. Social media can be just as fast, wide-reaching, and cheap."],
+  tries:[
+   {q:"How can tech companies use Moore's Law?", c:["To predict the exact date new products will be ready","To set research goals based on expected processing speeds","To double their prices every two years","To stop designing new processors"], a:1, w:"It's a planning guide, not an exact prediction."}
+  ]},
+ {t:"Privacy", rq:[24,39], idea:[
+   "<b>PII</b> = personally identifiable info (name, address, birthday, SSN, location).",
+   "<b>Cookies</b>, especially tracking cookies, record what you do online over time. That makes them the biggest privacy risk.",
+   "<b>Private / incognito mode</b> only deletes YOUR history and cookies when you close the window. The school or network admin can still see the sites you visit. Websites can still log you, and viruses still work."],
+  tries:[
+   {q:"Which statement about private (incognito) browsing is true?", c:["The school network can't see which sites you visit","Shopping-cart items stored only in cookies won't be saved after you close it","You're protected from viruses","You can't log in to e-mail"], a:1, w:"Cookies get deleted when the window closes, so cart items stored in them are gone. Everything else is false."},
+   {q:"Which has the greatest potential to compromise your privacy?", c:["Tracking cookies stored by your browser","Your public encryption key","Your computer's IP address","Your e-mail address"], a:0, w:"Cookies can build a record of your browsing over time."}
+  ]},
+ {t:"Security: phishing, encryption, certificates", rq:[36,37,43], idea:[
+   "<b>Phishing:</b> a fake message trying to get you to click a link or give info. Safe move: call the number on your card, or type the address yourself.",
+   "<b>Encryption:</b> scrambles data so only someone with the key can read it. <b>Symmetric</b> = one shared key. <b>Public key</b> = anyone locks it with your public key, and only your private key unlocks it.",
+   "<b>Digital certificate:</b> issued by a <b>certificate authority</b>. It proves a website really owns its public key. It has nothing to do with fault tolerance.",
+   "<b>Riskiest:</b> sending card numbers or passwords by plain e-mail or text."],
+  tries:[
+   {q:"Which is LEAST likely to be a phishing attack?", c:["An e-mail asks you to click a link to reset your password","A text says a package needs a fee, so enter your card number","Your bank e-mails you to call the number on your card","An e-mail says you won money, so send your bank info"], a:2, w:"Calling the number printed on your own card is the safe, normal step. The others want you to click or give info."},
+   {q:"Digital certificates are used to...", c:["make a network fault tolerant","verify that a website owns its public key","compress web pages","assign IP addresses"], a:1, w:"Certificate authorities vouch for who owns a key."}
+  ]}
+ ]},
 
-{id:"L1", title:"Data & Binary", unit:"Unit 1 - Digital Information", mins:20, html:`
-<h3>Bits and how many values they make</h3>
-<ul>
-<li>A <b>bit</b> is a 0 or 1. With <b>n bits</b> you get <b>2<sup>n</sup></b> different values (0 to 2<sup>n</sup> - 1).</li>
-<li>3 bits = 8 values (0-7). 6 bits = 64. 7 bits = 128. 8 bits (1 byte) = 256.</li>
-<li><b>Adding 1 bit doubles the values.</b> Adding k bits multiplies by 2<sup>k</sup>. Going from 32 to 64 bits adds 32 bits, so it's 2<sup>32</sup> times as many, <b>not</b> 2 times or 32 times.</li>
-</ul>
-<h3>Binary to decimal</h3>
-<p>Write the place values over the bits, right to left: 1, 2, 4, 8, 16, 32, 64, 128. Add the places that have a 1.</p>
-<pre>  64 32 16  8  4  2  1
-   1  0  0  1  0  1  0   = 64 + 8 + 2 = 74</pre>
-<p><b>Decimal to binary:</b> take the biggest place value that fits, subtract, repeat. 13 = 8 + 4 + 1 = <code>1101</code>.</p>
-<h3>Hexadecimal (base 16)</h3>
-<p>Digits are 0-9, then A=10, B=11, C=12, D=13, E=14, F=15. For a two-digit hex number: <b>first digit x 16 + second digit</b>. 56 = 5x16 + 6 = 86. 4D = 4x16 + 13 = 77. One hex digit = 4 bits.</p>
-<h3>ASCII</h3>
-<p>Every character has a number. Capital A = 65, B = 66 ... Z = 90. To decode, convert to decimal, then count from A (or from any letter they give you, e.g. G = 71).</p>
-<h3>Errors</h3>
-<table><tr><th>Error</th><th>What happens</th><th>Example</th></tr>
-<tr><td><b>Overflow</b></td><td>The answer needs more bits than you have, so it wraps around</td><td>3 bits: 5 + 3 = 8 = 1000, only 000 fits, result 0</td></tr>
-<tr><td><b>Round-off</b></td><td>Decimals can't be stored exactly (limited bits for fractions)</td><td>0.1 + 0.2 shows 0.30000000000000004</td></tr></table>
-<h3>Compression</h3>
-<table><tr><th></th><th>Lossless</th><th>Lossy</th></tr>
-<tr><td>Can you get the exact original back?</td><td><b>Yes</b></td><td><b>No</b>, some info is gone forever</td></tr>
-<tr><td>File size</td><td>Smaller, but not by as much</td><td>Much smaller</td></tr>
-<tr><td>Use when</td><td>Every bit matters (text, code, medical images)</td><td>Small size matters more than perfect quality (streaming, photos)</td></tr></table>
-<ul><li>Fewer bits per second (lower sample rate or bit rate) means lower quality.</li>
-<li>Any change you can <b>undo exactly</b> is lossless (a photo negative: 255 - x, then 255 - x again). Averaging or deleting is lossy.</li>
-<li>There is <b>always a trade-off</b> (size vs quality vs time). Compression is not encryption.</li></ul>
-<h3>Check yourself</h3>
-<details><summary>1. How many values can 5 bits represent?</summary>2<sup>5</sup> = <b>32</b> (0 to 31).</details>
-<details><summary>2. What is binary 110101 in decimal?</summary>32 + 16 + 4 + 1 = <b>53</b>.</details>
-<details><summary>3. Which letter is hex 4A?</summary>4x16 + 10 = 74 = <b>J</b>.</details>
-<details><summary>4. A program uses 4 bits (0-15). It adds 12 + 7. What gets stored and why?</summary>19 doesn't fit in 4 bits, so it's an <b>overflow</b>. 19 = 10011, and only the last 4 bits (0011) are kept, so it stores <b>3</b>.</details>
-`},
+{id:"L5", title:"Simulations", unit:"Unit 10 / Big Idea 3", mins:6, topic:"Simulations",
+ why:"Every simulation question is either \"why use one\" or \"what's the limitation.\"",
+ skills:[
+ {t:"Benefits and limits", rq:[2,8,44,58], idea:[
+   "A <b>simulation</b> is a simplified computer model of something real, often using random numbers.",
+   "<b>Benefits:</b> cheaper, safer, faster. Can be built BEFORE the real thing exists. Easy to change inputs and try new ideas. Does NOT need real data.",
+   "<b>Limitation:</b> it <b>leaves out details and makes assumptions</b>, so results can differ from real life.",
+   "Trap answers: \"only after the real thing exists,\" \"needs real data,\" \"only on supercomputers,\" \"can't change inputs.\" All false."],
+  tries:[
+   {q:"A bank simulates two kinds of lines to compare wait times. Which statement is NOT true?", c:["They can add the number of tellers as a factor","They can test without bothering real customers","The results may give them new ideas","It won't work because they don't have real customer data"], a:3, w:"Simulations can run on assumptions and random numbers. No real data needed."},
+   {q:"What's a limitation of a simulation of crowds leaving a stadium?", c:["It can only be built after the stadium exists","It simplifies real life, so results may differ","You can't change the inputs","It only runs on supercomputers"], a:1, w:"Simulations leave out details. That's the main limitation."}
+  ]}
+ ]},
 
-{id:"L2", title:"Data Analysis (data vs metadata)", unit:"Unit 1 / Big Idea 2", mins:12, html:`
-<h3>Data vs metadata</h3>
-<table><tr><th>Data</th><th>Metadata</th></tr>
-<tr><td>The content itself</td><td>Information <i>about</i> the content</td></tr>
-<tr><td>What the post says, the photo, the voice on a call, the e-mail body</td><td>Time, date, author/user, location, file size, phone numbers called, who commented</td></tr></table>
-<p><b>The rule:</b> if you need to know <i>what it says or shows</i> (topics, words, whether a photo has a dog), you need the <b>data</b>. If you need <i>when, who, where, how many</i>, the <b>metadata</b> is enough.</p>
-<h3>"Using only the data set" questions</h3>
-<ol><li>List every field the data set has.</li>
-<li>For each choice, ask: "Which fields would I need to answer this?"</li>
-<li>You <b>can</b> combine fields, count, compare, and average them.</li>
-<li>You <b>cannot</b> use a field that isn't listed. The usual missing pieces: a specific <b>person</b> (no ID stored), <b>why</b> something happened, <b>other groups</b> not in the data set (other majors, other schools), <b>sales</b> when only inventory is stored, <b>weather</b>.</li></ol>
-<h3>Other data ideas that show up</h3>
-<ul><li><b>Correlation is not causation.</b> Two things rising together doesn't mean one causes the other.</li>
-<li><b>Cleaning data</b> = fixing inconsistent entries ("CA", "Calif.", "California") so they can be compared.</li>
-<li><b>Bias</b> can come from who was included in the data. More data doesn't remove bias.</li>
-<li><b>Crowdsourcing / citizen science</b> = lots of people contribute data or work.</li></ul>
-<h3>Check yourself</h3>
-<details><summary>1. A music app stores: song title, the time each play started, and the user's city. Can it find which songs are most popular in Chicago at night?</summary><b>Yes.</b> Title + time + city are all stored, so you just filter and count.</details>
-<details><summary>2. Same app: can it find out whether people skip songs because they don't like them?</summary><b>No.</b> "Why" (the reason) isn't stored. The app also doesn't store skips.</details>
-<details><summary>3. Phone call: data or metadata to find which phone numbers a suspect called most?</summary><b>Metadata</b> (phone numbers + times).</details>
-`},
+{id:"L6", title:"Algorithms", unit:"Unit 10 - Algorithms", mins:20, topic:"Algorithms",
+ why:"How fast algorithms are, which search to use, and what computers can't do at all.",
+ skills:[
+ {t:"Efficiency: reasonable vs unreasonable", rq:[9,29,61], idea:[
+   "What matters is how the number of steps <b>GROWS</b> as the input gets bigger.",
+   "<b>Reasonable</b> (polynomial): n, n<sup>2</sup>, n<sup>3</sup>. <b>Unreasonable</b> (exponential): 2<sup>n</sup>, n!.",
+   "<b>Table trick:</b> when the input goes up 10x, what does time go up by? The biggest multiplier takes the longest at huge sizes.",
+   "Whether a program can handle more data depends on <b>time, memory, and storage</b>, NOT on how many lines of code it has."],
+  ex:"<p>Sorting: 0.01 hr, then 1 hr, then 100 hrs. That's x100 every time the customers go up x10, so it will blow up. Backing up: 2, 20, 200 (only x10). So sorting takes longest at 100,000 customers.</p>",
+  tries:[
+   {q:"Steps for n = 2, 3, 4, 5: 4, 9, 16, 25. What best describes it for very large n?", c:["Reasonable time, about n<sup>2</sup> steps","Unreasonable time, about n<sup>2</sup> steps","Reasonable time, about 2<sup>n</sup> steps","Unreasonable time, about 2<sup>n</sup> steps"], a:0, w:"4, 9, 16, 25 = n<sup>2</sup>, which is polynomial, so reasonable."},
+   {q:"<table><tr><th>Task</th><th>100 users</th><th>1,000</th><th>10,000</th></tr><tr><td>A</td><td>10 hr</td><td>20 hr</td><td>30 hr</td></tr><tr><td>B</td><td>1 hr</td><td>10 hr</td><td>100 hr</td></tr><tr><td>C</td><td>0.1 hr</td><td>10 hr</td><td>1,000 hr</td></tr><tr><td>D</td><td>500 hr</td><td>501 hr</td><td>502 hr</td></tr></table>Which takes longest at 100,000 users?", c:["A","B","C","D"], a:2, w:"C goes up x100 each step, so about 100,000 hr. B gets about 1,000, A about 40, D about 503."}
+  ]},
+ {t:"Linear vs binary search", rq:[47,55,63], idea:[
+   "<b>Linear search:</b> check items one by one. Works on any list.",
+   "<b>Binary search:</b> check the middle, throw away half, repeat. The list MUST be <b>sorted</b> (up or down; repeated values are fine).",
+   "Max checks for binary search is about <b>how many times you can cut the list in half</b>. 2<sup>10</sup> = 1,024, so 1,000 items is about 10 checks. 10,000 items is about 14.",
+   "Doubling the list adds only about 1 check. Binary's advantage <b>grows</b> as lists get bigger."],
+  tries:[
+   {q:"About how many items must be checked, at most, to binary search 500 sorted items?", c:["9","50","250","500"], a:0, w:"2<sup>9</sup> = 512, so about 9 checks."},
+   {q:"Which list can NOT be binary searched?", c:["[1, 3, 3, 8]","[\"zoo\", \"cat\", \"ant\"]","[9, 2, 7, 4]","[10, 8, 8, 1]"], a:2, w:"[9, 2, 7, 4] isn't sorted. The others are sorted (some going down, some with repeats, which is fine)."}
+  ]},
+ {t:"Heuristics", rq:[3,32,69], idea:[
+   "A <b>heuristic</b> = a shortcut that finds a <b>good-enough</b> answer.",
+   "Use one when finding the exact answer takes <b>unreasonable time</b> AND an <b>approximate answer is OK</b>.",
+   "Classic example: the shortest route through lots of stops, or a game AI choosing a move."],
+  tries:[
+   {q:"When is a heuristic most useful?", c:["The problem is fast to solve and an exact answer is needed","The problem is fast to solve and an approximate answer is fine","The problem can't be solved in reasonable time and an approximate answer is fine","The problem can't be solved in reasonable time and an exact answer is needed"], a:2, w:"Both conditions: too slow for exact, AND good-enough is OK."},
+   {q:"Which program would benefit most from a heuristic?", c:["Calculating a GPA","Finding the shortest route that visits 50 cities","Sorting a list of numbers","Encrypting a file"], a:1, w:"Route-finding through many stops is an optimization problem that blows up, so a good-enough route is the way to go."}
+  ]},
+ {t:"Undecidable problems", rq:[45,57,59,65], idea:[
+   "<b>Undecidable</b> = no algorithm can EVER give the right yes/no answer for EVERY possible input.",
+   "It's NOT about being slow. Slow-but-solvable just means unreasonable time.",
+   "Famous example: the <b>halting problem</b> (will a program ever stop?).",
+   "So it's true that <b>some problems can't be solved by any algorithm</b>.",
+   "To show a problem is undecidable, show there's an instance no algorithm can answer."],
+  tries:[
+   {q:"A team learns their problem is undecidable. What does that mean?", c:["It will take too long to solve","No algorithm can solve every instance of it","It needs too much storage","Experts disagree on the fastest algorithm"], a:1, w:"Undecidable = impossible for all inputs, not slow."},
+   {q:"\"Every problem can be solved by an algorithm if you give it enough time.\" True or false?", c:["True","False"], a:1, w:"False. Undecidable problems can't be solved for all inputs, no matter how much time you give them."}
+  ]},
+ {t:"Sequential vs parallel", rq:[30], idea:[
+   "<b>Sequential:</b> one step at a time. <b>Parallel:</b> parts run at the same time on several processors. <b>Distributed:</b> spread across several computers.",
+   "Both give the <b>same correct answer</b>. Parallel is just faster.",
+   "Parallel time = the time of the <b>slowest processor</b>. <b>Speedup</b> = sequential time / parallel time."],
+  tries:[
+   {q:"Tasks take 40, 30, and 30 seconds. With 2 processors, what's the fastest total time?", c:["40 s","60 s","70 s","100 s"], a:1, w:"Put 40 on one processor and 30 + 30 on the other. The slower side takes 60 s."},
+   {q:"One student adds everyone's heights one at a time. Another method pairs students up to add at the same time. Which gives the correct total?", c:["Only one at a time","Only pairing","Both","Neither"], a:2, w:"Same additions, just done in a different order or at the same time. Both are correct."}
+  ]},
+ {t:"Checking and designing algorithms", rq:[46,53,64], idea:[
+   "<b>Test each choice with the examples they give you</b>, especially negative numbers and edge cases.",
+   "<b>Order matters:</b> remove duplicates AFTER combining two lists, or duplicates shared between them survive.",
+   "<b>Swapping</b> two things needs a placeholder (like a temp variable)."],
+  ex:"<p>Distance between num1 and num2: test -3 and 4 (the answer should be 7). |4 - (-3)| = 7 works. |-3| + |4| = 7 also works, BUT test 5 and 2: 5 + 2 = 7, which is wrong (should be 3). So the answer is the absolute value of the difference.</p>",
+  tries:[
+   {q:"Which always gives the distance between a and b on a number line?", c:["|a| + |b|","|a - b|","|a| - |b|","a + b"], a:1, w:"Test 5 and 2 (should be 3) and -3 and 4 (should be 7). Only |a - b| works for both."},
+   {q:"You want to swap every \"cat\" and \"dog\" in a story. \"zzz\" never appears in it. Which works?", c:["cat to dog, then dog to cat","cat to dog, then dog to cat, then zzz to cat","zzz to cat, then cat to dog, then dog to zzz","cat to zzz, then dog to cat, then zzz to dog"], a:3, w:"Hide the cats as zzz first, turn the dogs into cats, then turn zzz into dogs. It's the same idea as a temp variable."}
+  ]}
+ ]},
 
-{id:"L3", title:"The Internet", unit:"Unit 2 - The Internet (your 73% test)", mins:20, html:`
-<h3>The big picture</h3>
-<ul><li>The <b>Internet</b> is a network of networks: computers and routers connected by many paths. The <b>World Wide Web</b> is just one thing that runs on it (web pages using HTTP).</li>
-<li>Every device that joins gets an <b>IP address</b>. IPv4 uses 32 bits (about 4.3 billion addresses, running out). IPv6 uses 128 bits (way more).</li>
-<li><b>Bandwidth</b> = how much data per second (bits per second). <b>Latency</b> = delay, how long one piece of data takes to arrive.</li></ul>
-<h3>Packets</h3>
-<ol><li>A file is broken into <b>packets</b>. Each one has a header (to/from IP address and a sequence number).</li>
-<li>Packets can take <b>different routes</b> and arrive <b>out of order</b>.</li>
-<li>The receiver <b>reassembles</b> them using the sequence numbers. <b>TCP</b> checks that all packets arrived and asks for missing ones again. <b>UDP</b> is faster but doesn't check.</li></ol>
-<p class="small mut">Wrong-answer traps: "all packets take the same path," "the browser must request each packet in order," "the server connects directly and sends the whole file."</p>
-<h3>Protocols = agreed-upon rules</h3>
-<table><tr><th>Protocol</th><th>Job</th></tr>
-<tr><td>IP</td><td>Addressing and routing packets</td></tr>
-<tr><td>TCP</td><td>Reliable, in-order delivery (resends lost packets)</td></tr>
-<tr><td>UDP</td><td>Fast delivery, no resending (video calls, games)</td></tr>
-<tr><td>HTTP / HTTPS</td><td>Web pages (HTTPS = encrypted)</td></tr>
-<tr><td>DNS</td><td>Turns names (example.com) into IP addresses</td></tr></table>
-<p>The protocols are <b>open and standard</b>, so devices from <b>any</b> manufacturer can talk to each other with no special hardware.</p>
-<h3>DNS names</h3>
-<p>Read right to left: <code>about.example.com</code> means com, then example, then about. A <b>subdomain</b> adds a name on the <b>left</b>. So <code>about.example.com</code> is inside <code>example.com</code>, but <code>example.com.org</code> is not.</p>
-<h3>Fault tolerance and redundancy</h3>
-<ul><li><b>Redundancy</b> = extra paths. <b>Fault tolerant</b> = the network keeps working when some connections fail, because packets get rerouted.</li>
-<li><b>"Minimum connections to break so X can't reach Y":</b> find the smallest set of lines that cuts <i>every</i> path between them. Quick check: count X's lines, count Y's lines, and look for a single "bridge" line in the middle. The answer is the smallest of those that really cuts every path.</li>
-<li><b>"Communicate without other computers knowing":</b> only true if there's a <b>direct line</b> between them. Otherwise the message passes through other computers.</li></ul>
-<pre>Example:  A - B,  A - C,  B - C,  C - D
-Cut A from D?  D has only ONE line (C-D), so cutting 1 line is enough.</pre>
-<h3>Caching</h3>
-<p>Saving copies of popular pages closer to the user makes them load <b>faster</b>, but needs more <b>storage</b> and can hurt <b>privacy</b> (the provider knows what you visit). It does <b>not</b> block other sites.</p>
-<h3>Check yourself</h3>
-<details><summary>1. A video call keeps working after one underwater cable is cut. Why?</summary><b>Redundancy / fault tolerance.</b> Packets get rerouted along other paths.</details>
-<details><summary>2. Is shop.store.com a subdomain of store.com? Is store.com.net?</summary>shop.store.com: <b>yes</b> (new name on the left). store.com.net: <b>no</b>, it's a different domain under .net.</details>
-<details><summary>3. Which protocol makes sure missing packets get sent again?</summary><b>TCP.</b></details>
-`},
+{id:"L7", title:"Programming 1: variables, logic, procedures", unit:"Unit 4", mins:25, topic:"Programming",
+ why:"Reading code and figuring out what it does. The secret is to never trace in your head: always write a trace table.",
+ skills:[
+ {t:"Variables and tracing", rq:[70,54], idea:[
+   "<code>x ← something</code>: work out the right side using the CURRENT values, then store it in x. The old x is gone.",
+   "Always use the <b>newest</b> value of each variable.",
+   "Make a <b>trace table</b>: one column per variable, and cross out old values.",
+   "Order of operations: <code>*</code> <code>/</code> <code>MOD</code> happen before <code>+</code> <code>-</code>."],
+  ex:"<pre>a ← 10          a=10\nb ← 20          b=20\nb ← a + b       b=30\na ← b - 5       a=25   (uses the NEW b)\nd ← 30 + 40 / 2 d=50   (divide first)</pre>",
+  tries:[
+   {q:"<pre>x ← 4\ny ← x + 3\nx ← y * 2\ny ← x - y\nDISPLAY(x)\nDISPLAY(y)</pre>What's displayed?", c:["14 7","8 7","14 11","7 14"], a:0, w:"y=7, x=14, then y = 14 - 7 = 7. Displays 14 7."},
+   {q:"<pre>a ← 10\nb ← a / 2 + 3</pre>What is b?", c:["6.5","8","13","5"], a:1, w:"Divide first: 10 / 2 = 5, then + 3 = 8."}
+  ]},
+ {t:"MOD (remainder)", rq:[51], idea:[
+   "<code>a MOD b</code> = the remainder after dividing. 17 MOD 5 = 2.",
+   "<code>n MOD 2 = 0</code> means even. <code>n MOD 2 = 1</code> means odd.",
+   "<code>n MOD k = 0</code> means n is divisible by k."],
+  tries:[
+   {q:"What is 17 MOD 5?", c:["3","2","12","0"], a:1, w:"17 = 3 x 5 + 2. The remainder is 2."},
+   {q:"Which condition is true exactly when n is a multiple of 4?", c:["(n MOD 4) = 1","(4 MOD n) = 0","(n MOD 4) = 0","(n MOD 2) = 0"], a:2, w:"A remainder of 0 when you divide by 4 means it's a multiple of 4."}
+  ]},
+ {t:"AND, OR, NOT", rq:[49], idea:[
+   "<b>AND</b>: BOTH sides must be true.",
+   "<b>OR</b>: at least ONE side is true.",
+   "<b>NOT</b>: flips true and false.",
+   "<b>Check the edges:</b> <code>≤ 5</code> includes 5, but <code>&gt; 3.5</code> does NOT include 3.5."],
+  tries:[
+   {q:"Rule: <code>(age ≥ 16) AND hasPermit</code>. Who can drive?", c:["age 15, hasPermit = true","age 16, hasPermit = true","age 16, hasPermit = false","age 20, hasPermit = false"], a:1, w:"Both must be true. Only age 16 with a permit has both."},
+   {q:"For which x is <code>(x &lt; 5) OR (x &gt; 10)</code> true?", c:["5","7","10","11"], a:3, w:"11 &gt; 10 is true. 5 and 10 are edges that fail both sides, and 7 is in the middle."}
+  ]},
+ {t:"IF / ELSE and equivalent code", rq:[66], idea:[
+   "<b>IF / ELSE:</b> exactly ONE branch runs.",
+   "<b>Separate IFs:</b> every IF gets checked, so more than one can run.",
+   "To check if two code segments are the same: <b>plug in test values</b>, one from each range plus the edges (like -5, 0, 5). Run every choice."],
+  tries:[
+   {q:"<pre>IF (x &gt; 5)\n{  DISPLAY(\"A\")  }\nIF (x &gt; 2)\n{  DISPLAY(\"B\")  }</pre>What's displayed when x = 7?", c:["A","B","A B","Nothing"], a:2, w:"These are two separate IFs, and both are true for 7, so both run."},
+   {q:"<pre>IF (n &lt; 0) { DISPLAY(\"neg\") }\nELSE\n{  IF (n = 0) { DISPLAY(\"zero\") }\n   ELSE { DISPLAY(\"pos\") }  }</pre>Test n = -2, 0, and 3. What prints for each?", c:["neg, zero, pos","neg, pos, pos","zero, zero, pos","neg, zero, zero"], a:0, w:"-2 is negative. 0 hits the inner IF. 3 goes to the inner ELSE."}
+  ]},
+ {t:"Procedures, parameters, RETURN", rq:[67,25], idea:[
+   "<b>Parameters</b> are the inputs. <code>PROCEDURE f(a, b)</code> called as <code>f(3, 5)</code> sets a = 3 and b = 5.",
+   "<code>RETURN(x)</code> sends x back to whoever called it, and the procedure <b>stops right there</b>.",
+   "<code>DISPLAY(x)</code> just shows x. It does NOT send anything back.",
+   "If it's used like <code>result ← f(...)</code>, it <b>MUST RETURN</b> something.",
+   "A RETURN inside a loop stops on the first pass (a common bug)."],
+  tries:[
+   {q:"<pre>PROCEDURE double(n)\n{  DISPLAY(n * 2)  }\ny ← double(5)</pre>What's the problem?", c:["Nothing, y becomes 10","It never RETURNs, so y doesn't get 10","n * 2 is invalid","It displays 5"], a:1, w:"It shows 10 on the screen but doesn't send it back, so y doesn't get 10."},
+   {q:"<pre>PROCEDURE total(list)\n{  sum ← 0\n   FOR EACH x IN list\n   {  sum ← sum + x\n      RETURN(sum)  }\n}</pre>What does total([3, 4, 5]) return?", c:["3","12","5","7"], a:0, w:"The RETURN is inside the loop, so it quits after the first item: sum = 3."}
+  ]},
+ {t:"RANDOM", rq:[48,60,68], idea:[
+   "<code>RANDOM(a, b)</code> = any whole number from a to b, <b>including both ends</b>.",
+   "n equally likely outcomes (like 4 equal sections) means <code>RANDOM(1, n)</code>.",
+   "For sums: <b>min = add all the mins</b>, <b>max = add all the maxes</b>.",
+   "Inside a loop, <code>RANDOM(1, i)</code> changes its max every pass."],
+  tries:[
+   {q:"What are the possible values of <code>RANDOM(2, 4) + RANDOM(1, 3)</code>?", c:["2 to 7","1 to 4","3 to 7","3 to 12"], a:2, w:"Min = 2 + 1 = 3. Max = 4 + 3 = 7."},
+   {q:"<pre>i ← 1\nREPEAT 3 TIMES\n{  DISPLAY(RANDOM(1, i))\n   i ← i + 1  }</pre>Which output is IMPOSSIBLE?", c:["1 1 1","1 2 3","1 2 1","1 3 2"], a:3, w:"Pass 2 is RANDOM(1, 2), so the second number can't be 3."}
+  ]}
+ ]},
 
-{id:"L4", title:"Impact, Privacy & Security", unit:"Big Idea 5", mins:15, html:`
-<h3>Impact</h3>
-<ul><li><b>Digital divide:</b> unequal access to computers and the Internet. Fixes give <b>access or skills</b> (free Wi-Fi, lending hotspots, classes, open labs). Putting things online "for everyone" <b>doesn't</b> help people who can't get online, and can make the divide worse.</li>
-<li><b>Moore's Law:</b> computing power roughly doubles about every 2 years. Companies use it to <b>plan goals</b>. It does <b>not</b> predict exact dates.</li>
-<li><b>Credibility:</b> edited, fact-checked sources (newspapers, peer-reviewed journals) beat social media on trust. Social media can be just as fast, wide-reaching, and cheap.</li>
-<li>Every computing innovation can have <b>both helpful and harmful effects</b>, including ones nobody planned. Algorithms can carry <b>bias</b> from their data or their makers.</li></ul>
-<h3>Ownership</h3>
-<table><tr><td><b>Copyright</b></td><td>Creator owns it automatically. Others need permission.</td></tr>
-<tr><td><b>Creative Commons</b></td><td>Creator gives permission <i>ahead of time</i> to share, use, or remix (often with credit). Good for free downloads and remixing. It does NOT stop sharing.</td></tr>
-<tr><td><b>Open source</b></td><td>Code anyone can see, use, and change.</td></tr>
-<tr><td><b>Plagiarism</b></td><td>Using someone's work without permission AND presenting it as your own.</td></tr>
-<tr><td><b>Piracy</b></td><td>Example: a single-user license installed on many computers, or one login shared with a whole class.</td></tr></table>
-<h3>Privacy</h3>
-<ul><li><b>PII</b> (personally identifiable info): name, address, birthday, SSN, location...</li>
-<li><b>Cookies</b> (especially third-party tracking cookies) record what you browse over time, which makes them the <b>biggest privacy risk</b> among the usual choices.</li>
-<li><b>Private/incognito mode</b> only deletes <i>your</i> history and cookies when you close it. Your school or network admin can <b>still see</b> where you go, websites can still log your visits, and viruses still work.</li></ul>
-<h3>Security</h3>
-<table><tr><td><b>Phishing</b></td><td>A fake message that tricks you into clicking a link or giving info. "Call the number on your card" or "type the address yourself" is the <b>safe</b> option.</td></tr>
-<tr><td><b>Malware / virus / keylogger</b></td><td>Bad software. A keylogger records keystrokes.</td></tr>
-<tr><td><b>Rogue access point</b></td><td>Fake Wi-Fi that can see your traffic</td></tr>
-<tr><td><b>Symmetric encryption</b></td><td>One shared key locks and unlocks</td></tr>
-<tr><td><b>Public key encryption</b></td><td>Anyone can lock with your <b>public</b> key, and only your <b>private</b> key unlocks it</td></tr>
-<tr><td><b>Digital certificate</b></td><td>Issued by a <b>certificate authority</b>. Proves a site's public key really belongs to it (makes HTTPS trustworthy). Nothing to do with fault tolerance.</td></tr>
-<tr><td><b>Multi-factor auth</b></td><td>Two or more of: something you know, have, or are</td></tr></table>
-<p><b>Riskiest move</b> in most choices: sending card numbers or passwords by plain e-mail or text, or through a link you didn't expect.</p>
-<h3>Check yourself</h3>
-<details><summary>1. A teacher wants anyone to legally remix her worksheets. Copyright or Creative Commons?</summary><b>Creative Commons.</b></details>
-<details><summary>2. Does incognito mode hide your browsing from the school network?</summary><b>No.</b> It only clears local history and cookies.</details>
-<details><summary>3. What does a certificate authority verify?</summary>That a public key really belongs to the site that claims it.</details>
-`},
+{id:"L8", title:"Programming 2: lists, loops, robots", unit:"Unit 6", mins:30, topic:"Programming",
+ why:"Lists and loops show up everywhere on the final. Learn the 4 loop patterns and the 5 common bugs and you'll get most of these.",
+ skills:[
+ {t:"Lists and strings", rq:[50], idea:[
+   "In AP pseudocode, lists start at <b>index 1</b>. (In App Lab, they start at 0!)",
+   "<code>LENGTH(list)</code> = how many items.",
+   "<code>APPEND(list, x)</code> adds to the END.",
+   "<code>INSERT(list, i, x)</code> puts x AT index i and pushes the rest right.",
+   "<code>REMOVE(list, i)</code> deletes index i, and the rest shift left.",
+   "Strings work the same way: in AP, character 2 of \"ghi\" is \"h\"."],
+  ex:"<pre>nums ← [4, 7, 2]\nAPPEND(nums, 9)      [4, 7, 2, 9]\nINSERT(nums, 2, 5)   [4, 5, 7, 2, 9]\nREMOVE(nums, 1)      [5, 7, 2, 9]</pre>",
+  tries:[
+   {q:"<pre>list ← [\"a\", \"b\", \"c\"]\nINSERT(list, 2, \"x\")</pre>What is list now?", c:["[\"a\", \"b\", \"x\", \"c\"]","[\"x\", \"a\", \"b\", \"c\"]","[\"a\", \"x\", \"b\", \"c\"]","[\"a\", \"x\", \"c\"]"], a:2, w:"\"x\" goes AT index 2, and \"b\" and \"c\" shift right."},
+   {q:"words ← [\"red\", \"blue\"]. What is character 3 of words[2]? (AP indexing)", c:["l","u","e","b"], a:1, w:"words[2] = \"blue\". Characters: b(1) l(2) u(3)."}
+  ]},
+ {t:"Loops", rq:[52,56,60], idea:[
+   "<code>REPEAT n TIMES</code> runs exactly n times.",
+   "<code>REPEAT UNTIL (condition)</code> <b>stops when the condition becomes TRUE</b>. (It's the opposite of a while loop!)",
+   "<code>FOR EACH item IN list</code> runs once per item. item is the VALUE, not the index.",
+   "<b>Nested loops multiply:</b> REPEAT 3 inside REPEAT 4 = 12 runs, either way around."],
+  tries:[
+   {q:"<pre>count ← 0\nREPEAT 4 TIMES\n{  REPEAT 3 TIMES\n   {  count ← count + 1  }  }</pre>What is count?", c:["7","12","3","4"], a:1, w:"4 x 3 = 12."},
+   {q:"<pre>n ← 1\nREPEAT UNTIL (n &gt; 20)\n{  n ← n * 3  }</pre>What is n at the end?", c:["9","20","27","81"], a:2, w:"1, 3, 9, 27. Now 27 &gt; 20, so it stops."}
+  ]},
+ {t:"Traversal patterns and bug fixing", rq:[62,53], idea:[
+   "<b>4 patterns:</b> count (count ← count + 1 when it matches), sum (total ← total + x), max (start with list[1], replace when bigger), filter (APPEND matches to a new list).",
+   "<b>Bug 1:</b> counter set to 0 INSIDE the loop, so it resets every pass. Move it above the loop.",
+   "<b>Bug 2:</b> <code>max ← 0</code> breaks if every number is negative. Start with list[1].",
+   "<b>Bug 3:</b> RETURN inside the loop quits after the first item. Move it after the loop.",
+   "<b>Bug 4:</b> comparing to the wrong thing (item = count instead of item = val).",
+   "<b>Bug 5:</b> off by one (starting at 0 in AP, or &lt; vs ≤)."],
+  ex:"<pre>count ← 0                 &lt;- BEFORE the loop\nFOR EACH item IN myList\n{  IF (item = val)\n   {  count ← count + 1  }\n}\nRETURN(count)             &lt;- AFTER the loop</pre>",
+  tries:[
+   {q:"A procedure finds the biggest number but starts with <code>max ← 0</code>. For [-4, -9, -2] it returns 0. Which change fixes it?", c:["Start with max ← list[1]","Change &gt; to &lt;","Move RETURN inside the loop","Start with max ← 1"], a:0, w:"Start with a real value from the list. Then negatives work too."},
+   {q:"A counting procedure always returns 0 or 1, even when the value appears many times. What's the most likely bug?", c:["RETURN is after the loop","It uses FOR EACH","It compares item = val","count ← 0 is inside the loop"], a:3, w:"The counter resets every pass, so only the last item can ever count."}
+  ]},
+ {t:"Robots and drawing", rq:[25,26,27,28], idea:[
+   "Track <b>where the robot is AND which way it's facing</b> after every command. Draw arrows.",
+   "ROTATE_RIGHT 3 times = ROTATE_LEFT once. 2 times = turn around.",
+   "If the code uses an unknown p, try p = 1, 2, 3 until it matches a picture.",
+   "Drawing questions: track the cursor point after every Draw."],
+  tries:[
+   {q:"5x5 grid. Rows 1 (top) to 5, columns 1 (left) to 5. The robot starts at row 5, column 1, facing up. It runs: MOVE_FORWARD twice, ROTATE_RIGHT, then MOVE_FORWARD 3 times. Where does it end up?", c:["Row 2, column 4, facing right","Row 3, column 3, facing up","Row 4, column 3, facing right","Row 3, column 4, facing right"], a:3, w:"Up 2 gets to row 3. Turning right faces right. 3 moves right goes from column 1 to column 4."},
+   {q:"Which is the same as ROTATE_LEFT once?", c:["ROTATE_RIGHT once","ROTATE_RIGHT twice","ROTATE_RIGHT 3 times","ROTATE_RIGHT 4 times"], a:2, w:"3 right turns = 270 degrees, which faces the same way as one left turn."}
+  ]},
+ {t:"App Lab (Code Studio) differences", rq:[], idea:[
+   "Your unit tests used App Lab JavaScript, so know these.",
+   "Lists start at <b>0</b>: <code>list[0]</code> is first. An index past the end gives <code>undefined</code>.",
+   "<code>\"5\" + 3</code> = \"53\" (a string glues things together). <code>getText</code> gives a string, while <code>getNumber</code> gives a number.",
+   "<code>undefined</code> + a number = <code>NaN</code>. A misspelled variable = an error, and the program stops.",
+   "Every <code>console.log</code> prints on a NEW line.",
+   "<code>%</code> = MOD, <code>&amp;&amp;</code> = AND, <code>||</code> = OR, <code>==</code> compares (a single <code>=</code> assigns)."],
+  tries:[
+   {q:"App Lab: <code>console.log(\"Total: \" + 4 + 1);</code> What prints?", c:["Total: 5","Total: 41","Total: 4 1","Error"], a:1, w:"Going left to right, it's a string, so \"4\" gets glued on, then \"1\"."},
+   {q:"App Lab: <code>var list = [5, 10, 15]; console.log(list[1]);</code> What prints?", c:["5","10","15","undefined"], a:1, w:"JavaScript starts at 0, so list[1] is the second item: 10."},
+   {q:"App Lab: <code>var x; console.log(x * 2);</code> What prints?", c:["0","2","NaN","undefined"], a:2, w:"x is undefined, and undefined times a number is NaN."}
+  ]}
+ ]}
+];
 
-{id:"L5", title:"Simulations", unit:"Unit 10 / Big Idea 3", mins:6, html:`
-<p>A <b>simulation</b> is a simplified computer model of something real, usually with random numbers to copy real-world chance.</p>
-<table><tr><th>Why use one (benefits)</th><th>Limitations</th></tr>
-<tr><td>Cheaper and safer than the real thing (crash tests, pilot emergencies)<br>Can be built <b>before</b> the real object exists<br>Fast: run thousands of trials<br>Easy to change inputs (tellers, nurses, vaccine rate) and try new ideas<br><b>Doesn't need real data</b> to run</td>
-<td>It <b>leaves out details</b> and makes <b>assumptions</b> to keep things simple<br>So results can differ from reality<br>Bias can come from what the designers included or left out</td></tr></table>
-<p><b>Trap answers:</b> "can only be built after the real thing exists," "needs real customer data to work," "only runs on supercomputers," "can't change inputs." All false.</p>
-<details><summary>Check: A city simulates traffic lights. Name one limitation.</summary>The model leaves out details (like exactly how individual drivers behave), so results may not match the real street.</details>
-`},
-
-{id:"L6", title:"Algorithms: efficiency, search, limits", unit:"Unit 10 - Algorithms", mins:20, html:`
-<h3>Efficiency: does it scale?</h3>
-<p>Look at how the step count <b>grows</b> as the input grows, not at today's number.</p>
-<table><tr><th>Growth</th><th>Example steps</th><th>Verdict</th></tr>
-<tr><td>log n, n, n<sup>2</sup>, n<sup>3</sup> (polynomial)</td><td>n<sup>2</sup>: 10 -> 100, 20 -> 400</td><td><b>Reasonable</b> time</td></tr>
-<tr><td>2<sup>n</sup>, n! (exponential, factorial)</td><td>2<sup>n</sup>: 10 -> 1024, 20 -> about 1,000,000</td><td><b>Unreasonable</b> time</td></tr></table>
-<p><b>Table trick:</b> when the input goes up 10x, does time go up 10x (linear), 100x (n<sup>2</sup>), or barely move? The task whose multiplier is biggest will take the longest at huge sizes. Example: sorting 0.01 -> 1 -> 100 is 100x each step, so it explodes.</p>
-<p>Whether a program scales depends on <b>time, memory, and storage</b>, never on how many lines of code it has.</p>
-<h3>Linear vs binary search</h3>
-<table><tr><th></th><th>Linear</th><th>Binary</th></tr>
-<tr><td>How</td><td>Check one by one from the start</td><td>Check the middle and throw away half, repeat</td></tr>
-<tr><td>Needs sorted?</td><td>No</td><td><b>Yes</b> (ascending OR descending; repeated values are fine)</td></tr>
-<tr><td>Max checks for n items</td><td>n</td><td>about log<sub>2</sub>(n) + 1</td></tr></table>
-<p>Powers of 2 to remember: 2<sup>10</sup> = 1,024, 2<sup>11</sup> = 2,048, 2<sup>14</sup> = 16,384. 10,000 items needs about 14 checks. <b>Doubling the list adds only about 1 check.</b> Binary's advantage gets bigger as the list grows.</p>
-<h3>Heuristics</h3>
-<p>A <b>heuristic</b> is a shortcut that finds a <b>good-enough</b> answer. Use it when the exact solution takes <b>unreasonable time</b> AND an <b>approximate answer is OK</b>. Classic case: the shortest route through many stops (traveling salesperson), or a game AI picking a move.</p>
-<h3>Undecidable problems</h3>
-<ul><li><b>Undecidable</b> = <b>no algorithm can ever</b> give a correct yes/no answer for <b>every</b> input. Example: the halting problem (will any program eventually stop?).</li>
-<li>It's <b>not</b> about being slow. Slow-but-solvable problems are just "unreasonable time."</li>
-<li>Some <i>instances</i> of an undecidable problem can still be solved. It's the "for ALL inputs" part that's impossible.</li>
-<li>To show a problem is undecidable, show that there's an instance no algorithm can answer.</li></ul>
-<h3>Sequential, parallel, distributed</h3>
-<ul><li><b>Sequential:</b> one step at a time. <b>Parallel:</b> parts run at the same time on several processors. <b>Distributed:</b> spread across several computers.</li>
-<li><b>Parallel time</b> = the time of the slowest processor (plus any part that has to run alone). <b>Speedup</b> = sequential time / parallel time.</li>
-<li>Both ways give the <b>same correct answer</b>. Parallel is just faster.</li></ul>
-<h3>Check yourself</h3>
-<details><summary>1. About how many checks does binary search need for 1,000 sorted items?</summary>2<sup>10</sup> = 1,024, so about <b>10</b>.</details>
-<details><summary>2. Steps: n=10 -> 100, n=20 -> 400, n=40 -> 1600. Reasonable?</summary>That's n<sup>2</sup> (polynomial), so <b>reasonable</b>.</details>
-<details><summary>3. Tasks take 50, 30, and 20 seconds. Sequential time? Best time with 2 processors? Speedup?</summary>Sequential = 100s. Two processors: [50] and [30 + 20 = 50], so 50s. Speedup = 100 / 50 = <b>2</b>.</details>
-<details><summary>4. Does "undecidable" mean it just takes 100+ years?</summary><b>No.</b> It means no algorithm can solve every instance, ever.</details>
-`},
-
-{id:"L7", title:"Programming 1: variables, logic, procedures", unit:"Unit 4 (your 67% test)", mins:25, html:`
-<h3>Assignment (←) and tracing</h3>
-<p><code>x ← expression</code> means: work out the right side using the <b>current</b> values, <i>then</i> store it in x. The old value of x is gone.</p>
-<pre>a ← 10        a: 10
-b ← 20        b: 20
-b ← a + b     b: 30   (uses a=10, b=20)
-a ← b - 5     a: 25   (uses the NEW b=30)</pre>
-<p><b>Always make a trace table.</b> One column per variable. Cross out the old value when it changes.</p>
-<ul><li>Order of operations: <code>*</code>, <code>/</code>, <code>MOD</code> happen before <code>+</code> and <code>-</code>. So <code>c + d / 2</code> divides first.</li>
-<li><code>a MOD b</code> = the remainder. 17 MOD 5 = 2. 4 MOD 6 = 4 (when the first number is smaller, it's the first number). <code>x MOD 2 = 0</code> means even, <code>= 1</code> means odd, <code>x MOD 3 = 0</code> means divisible by 3.</li>
-<li><b>Swapping</b> two variables needs a temp: <code>temp ← x</code>, <code>x ← y</code>, <code>y ← temp</code>.</li></ul>
-<h3>Booleans and conditionals</h3>
-<ul><li>Comparisons: <code>=  ≠  &lt;  ≤  &gt;  ≥</code>. <b>Check the edges:</b> <code>≤ 5</code> includes 5, <code>&gt; 3.5</code> does NOT include 3.5.</li>
-<li><code>AND</code>: both must be true. <code>OR</code>: at least one is true. <code>NOT</code>: flips it.</li>
-<li><b>IF / ELSE:</b> exactly one branch runs. <b>Separate IFs:</b> every IF is checked, so several can run.</li>
-<li><b>Equivalent-code questions:</b> plug in test values, one from each range plus the edges (negative, 0, positive, or 79/80/89/90). Run each one through both versions.</li></ul>
-<pre>IF (score ≥ 90) { DISPLAY("A") }
-ELSE { IF (score ≥ 80) { DISPLAY("B") } ELSE { DISPLAY("C") } }</pre>
-<p>Test 95 -> A, 90 -> A, 85 -> B, 80 -> B, 79 -> C. Do this for every choice.</p>
-<h3>Procedures</h3>
-<ul><li>Parameters are the inputs. <code>PROCEDURE f(a, b)</code> called as <code>f(3, 5)</code> means a = 3, b = 5 inside.</li>
-<li><code>RETURN(x)</code> sends a value <b>back</b> to the caller, and the procedure <b>stops right there</b>. <code>DISPLAY(x)</code> just shows it on the screen.</li>
-<li>If it's used like <code>result ← f(...)</code>, it <b>must RETURN</b>. DISPLAY alone leaves result with nothing.</li>
-<li>A <b>RETURN inside a loop</b> quits on the first pass. That's a classic bug.</li>
-<li><b>Procedural abstraction:</b> write it once, reuse it everywhere, and change it in one place.</li></ul>
-<h3>App Lab (JavaScript) gotchas, since your class tests use Code Studio</h3>
-<table><tr><th>Code</th><th>Result</th><th>Why</th></tr>
-<tr><td><code>"5" + 3</code></td><td>"53"</td><td>A string plus a number glues them together</td></tr>
-<tr><td><code>getText("box") + 1</code> when the box shows 4</td><td>"41"</td><td>getText returns a string. Use getNumber for math.</td></tr>
-<tr><td><code>var x; console.log(x + 1);</code></td><td>NaN</td><td>undefined + number = NaN (not a number)</td></tr>
-<tr><td>Using a misspelled or undeclared variable</td><td>Error, program stops</td><td>ReferenceError</td></tr>
-<tr><td><code>console.log(a); console.log(b);</code> vs <code>console.log(a + " " + b);</code></td><td>Two lines vs one line</td><td>Every console.log starts a new line</td></tr>
-<tr><td><code>if (x = 5)</code></td><td>Bug</td><td>= assigns. Use == or === to compare.</td></tr></table>
-<h3>Check yourself</h3>
-<details><summary>1. a ← 3, b ← a + 2, a ← b * 2, b ← a MOD 4. Final a and b?</summary>b = 5, a = 10, b = 10 MOD 4 = 2. So <b>a = 10, b = 2</b>.</details>
-<details><summary>2. Is (x &gt; 5) AND (x &lt; 10) true when x = 10?</summary><b>False.</b> 10 &lt; 10 is false.</details>
-<details><summary>3. PROCEDURE add(p, q) { DISPLAY(p + q) }. After total ← add(2, 3), what's in total?</summary>Nothing useful. It displays 5 but never RETURNs, so total doesn't get 5.</details>
-<details><summary>4. In App Lab, what does console.log("Score: " + 2 + 3) show?</summary><b>Score: 23</b>. Left to right, the string glues on "2", then "3". You'd need (2 + 3) to get 5.</details>
-`},
-
-{id:"L8", title:"Programming 2: lists, loops, traversals, robots", unit:"Unit 6 (your 60% test: biggest gain here)", mins:30, html:`
-<h3>Lists (AP pseudocode starts at index 1!)</h3>
-<pre>nums ← [4, 7, 2]        nums[1] is 4, LENGTH(nums) is 3
-APPEND(nums, 9)          [4, 7, 2, 9]       adds to the end
-INSERT(nums, 2, 5)       [4, 5, 7, 2, 9]    puts 5 AT index 2, shifts the rest right
-REMOVE(nums, 1)          [5, 7, 2, 9]       deletes index 1, shifts the rest left</pre>
-<ul><li>Using an index below 1 or above LENGTH = <b>error</b> in AP. In App Lab, an index past the end gives <code>undefined</code>.</li>
-<li><b>App Lab / JavaScript starts at 0:</b> <code>list[0]</code> is first, and the last is <code>list[list.length - 1]</code>.</li>
-<li>Strings work the same way: in AP, the character at index 2 of "ghi" is "h".</li></ul>
-<h3>Loops</h3>
-<table><tr><th>Loop</th><th>Runs</th></tr>
-<tr><td><code>REPEAT n TIMES</code></td><td>exactly n times</td></tr>
-<tr><td><code>REPEAT UNTIL (condition)</code></td><td>checks first, and <b>stops when the condition becomes TRUE</b> (the opposite of a while loop). Could run 0 times, or forever if the condition never comes true.</td></tr>
-<tr><td><code>FOR EACH item IN list</code></td><td>once per element. item is the <b>value</b>, not the index.</td></tr></table>
-<pre>x ← 1
-REPEAT UNTIL (x &gt; 10)
-{  x ← x * 2  }          x: 1 -> 2 -> 4 -> 8 -> 16, stops. Ran 4 times.</pre>
-<ul><li><b>Nested loops multiply:</b> REPEAT 3 inside REPEAT 4 runs 12 times, in either order.</li>
-<li><b>RANDOM(a, b)</b> includes both ends. RANDOM(1, 4) gives 1, 2, 3, or 4. For sums, min = all the mins added, max = all the maxes added. Inside a loop like <code>RANDOM(1, i)</code>, the max changes every pass.</li></ul>
-<h3>Traversal patterns (memorize these shapes)</h3>
-<pre>count ← 0                          total ← 0
-FOR EACH x IN list                 FOR EACH x IN list
-{  IF (x = target)                 {  total ← total + x  }
-   {  count ← count + 1  }         avg ← total / LENGTH(list)
-}
-
-max ← list[1]                      evens ← []
-FOR EACH x IN list                 FOR EACH x IN list
-{  IF (x &gt; max)                    {  IF (x MOD 2 = 0)
-   {  max ← x  }                      {  APPEND(evens, x)  }
-}                                  }</pre>
-<p><b>Bug checklist</b> (these are the "which change fixes it" questions):</p>
-<ol><li>Counter or total set to 0 <b>inside</b> the loop, so it resets every pass. Move it above the loop.</li>
-<li><code>max ← 0</code> breaks when every number is negative. Start with <code>list[1]</code>.</li>
-<li>RETURN <b>inside</b> the loop quits after the first item. Move it after the loop.</li>
-<li>Comparing to the wrong thing (<code>item = count</code> instead of <code>item = val</code>).</li>
-<li>Off-by-one: <code>i &lt; LENGTH</code> vs <code>i ≤ LENGTH</code>, or starting at 0 in AP.</li></ol>
-<h3>Robot questions</h3>
-<ul><li>Track <b>position AND which way it's facing</b> after every command. Draw arrows on the grid.</li>
-<li>ROTATE_RIGHT 3 times = ROTATE_LEFT once. 2 times = turn around.</li>
-<li>Unknown parameter p? Try p = 1, 2, 3 until a picture matches.</li>
-<li>CAN_MOVE(direction) is true if that square is open (not black, not off the grid).</li></ul>
-<h3>App Lab translation (for your Code Studio-style questions)</h3>
-<table><tr><th>AP pseudocode</th><th>App Lab JavaScript</th></tr>
-<tr><td><code>a ← 5</code></td><td><code>var a = 5;</code></td></tr>
-<tr><td><code>a = b</code> (compare)</td><td><code>a == b</code> or <code>a === b</code></td></tr>
-<tr><td><code>a MOD b</code></td><td><code>a % b</code></td></tr>
-<tr><td><code>AND / OR / NOT</code></td><td><code>&amp;&amp; / || / !</code></td></tr>
-<tr><td><code>DISPLAY(x)</code></td><td><code>console.log(x)</code> (new line each time)</td></tr>
-<tr><td><code>RANDOM(1, 6)</code></td><td><code>randomNumber(1, 6)</code></td></tr>
-<tr><td><code>list[1]</code> is first</td><td><code>list[0]</code> is first</td></tr>
-<tr><td><code>LENGTH(list)</code></td><td><code>list.length</code></td></tr>
-<tr><td><code>APPEND / INSERT / REMOVE</code></td><td><code>appendItem / insertItem / removeItem</code></td></tr>
-<tr><td><code>REPEAT n TIMES</code></td><td><code>for (var i = 0; i &lt; n; i++)</code></td></tr>
-<tr><td><code>REPEAT UNTIL (cond)</code></td><td><code>while (!(cond))</code></td></tr>
-<tr><td><code>FOR EACH x IN list</code></td><td><code>for (var i = 0; i &lt; list.length; i++) { var x = list[i]; }</code></td></tr>
-<tr><td><code>PROCEDURE f(x) { RETURN(x) }</code></td><td><code>function f(x) { return x; }</code></td></tr></table>
-<h3>Check yourself</h3>
-<details><summary>1. list ← [4, 7, 2]. APPEND(list, 9), INSERT(list, 2, 5), REMOVE(list, 1). What's list[2] and LENGTH(list)?</summary>[4,7,2,9] -> [4,5,7,2,9] -> [5,7,2,9]. list[2] = <b>7</b>, length = <b>4</b>.</details>
-<details><summary>2. How many times does REPEAT 5 TIMES { REPEAT 3 TIMES { ... } } run the inside?</summary><b>15.</b></details>
-<details><summary>3. App Lab: var nums = [3, 6, 9]; console.log(nums[3]); What prints?</summary><b>undefined.</b> Indexes are 0, 1, 2, so there is no index 3.</details>
-<details><summary>4. Possible values of RANDOM(1, 3) + RANDOM(1, 3)?</summary><b>2 to 6.</b></details>
-<details><summary>5. A procedure finds the max but starts with max ← 0. Which list breaks it?</summary>Any list where every value is negative, like [-5, -2, -9]. It returns 0, which isn't even in the list.</details>
-`}
+const VOCAB = [
+// Data & Binary
+{t:"Bit", d:"The smallest unit of data: a single 0 or 1.", e:"3 bits can make 8 patterns.", g:"Data & Binary", rq:[6]},
+{t:"Byte", d:"8 bits.", e:"1 byte = 256 possible values.", g:"Data & Binary", rq:[]},
+{t:"Binary (base 2)", d:"A number system that uses only 0 and 1.", e:"1001010 = 74", g:"Data & Binary", rq:[18]},
+{t:"Decimal (base 10)", d:"The normal number system with digits 0-9.", e:"74", g:"Data & Binary", rq:[6,18]},
+{t:"Hexadecimal (base 16)", d:"A number system with digits 0-9 and A-F (A = 10 ... F = 15).", e:"Hex 56 = 86", g:"Data & Binary", rq:[19]},
+{t:"ASCII", d:"A code that gives every character a number.", e:"A = 65, G = 71, Z = 90", g:"Data & Binary", rq:[18,19]},
+{t:"Overflow error", d:"The result is too big for the number of bits, so it wraps around.", e:"3 bits: 5 + 3 gives 0", g:"Data & Binary", rq:[6]},
+{t:"Round-off error", d:"A decimal can't be stored exactly, so it's slightly off.", e:"0.1 + 0.2 = 0.30000000000000004", g:"Data & Binary", rq:[6]},
+{t:"Floating-point", d:"How computers store decimal numbers (approximately).", e:"Can cause round-off errors", g:"Data & Binary", rq:[6]},
+{t:"Lossless compression", d:"Makes a file smaller, and the exact original can be restored.", e:"Zip files, a photo negative", g:"Data & Binary", rq:[22,41]},
+{t:"Lossy compression", d:"Makes a file much smaller, but some detail is lost forever.", e:"JPG, MP3, streaming video", g:"Data & Binary", rq:[11,22]},
+{t:"Bits per second (bit rate)", d:"How much data represents each second of audio/video. Fewer = lower quality.", e:"A low-bit-rate song sounds worse", g:"Data & Binary", rq:[11]},
+{t:"Pixel / RGB", d:"A pixel is one dot of an image. RGB = its red, green, and blue values (0-255 each).", e:"(255, 0, 0) = red", g:"Data & Binary", rq:[22]},
+// Data analysis
+{t:"Data", d:"The actual content.", e:"The text of a post, the photo, the voice on a call", g:"Data Analysis", rq:[4,35]},
+{t:"Metadata", d:"Data ABOUT data.", e:"Time posted, author, location, phone numbers called", g:"Data Analysis", rq:[4,35]},
+{t:"Data set / database", d:"An organized collection of data (rows and fields).", e:"Movie purchases by date, title, city, count", g:"Data Analysis", rq:[1,7,10]},
+{t:"Geolocation data", d:"Data about where something is (GPS location).", e:"Tracking collars on animals", g:"Data Analysis", rq:[20]},
+{t:"Correlation vs causation", d:"Two things happening together doesn't mean one causes the other.", e:"Ice cream sales and sunburns both rise in summer", g:"Data Analysis", rq:[]},
+// Internet
+{t:"Internet", d:"A network of networks: computers and routers connected by many paths.", e:"", g:"Internet", rq:[31]},
+{t:"IP address", d:"A unique number given to every device on the Internet so data can reach it.", e:"A new laptop gets one when it connects", g:"Internet", rq:[38,39]},
+{t:"Packet", d:"A small chunk of a file sent over the Internet. Packets can take different routes and get reassembled.", e:"A web page arrives in many packets", g:"Internet", rq:[12]},
+{t:"Protocol", d:"An agreed-upon set of rules for how computers communicate.", e:"TCP/IP, HTTP", g:"Internet", rq:[31,40]},
+{t:"TCP", d:"Protocol that makes sure all packets arrive and resends missing ones.", e:"", g:"Internet", rq:[12]},
+{t:"HTTP / HTTPS", d:"Protocol for web pages. HTTPS is the encrypted version.", e:"", g:"Internet", rq:[40]},
+{t:"DNS (domain name system)", d:"Turns domain names into IP addresses, like a phone book.", e:"example.com becomes an IP address", g:"Internet", rq:[14,40]},
+{t:"Subdomain", d:"A name added to the LEFT of a domain.", e:"about.example.com is inside example.com", g:"Internet", rq:[14]},
+{t:"Router / routing", d:"Routers pick the path packets take. Routing = choosing that path.", e:"", g:"Internet", rq:[40]},
+{t:"Redundancy", d:"Having extra paths so there's a backup.", e:"Many routes between two cities", g:"Internet", rq:[33,40]},
+{t:"Fault tolerant", d:"Keeps working even when some parts fail.", e:"The Internet reroutes around a broken cable", g:"Internet", rq:[40,37]},
+{t:"Bandwidth", d:"How much data can be sent per second.", e:"100 megabits per second", g:"Internet", rq:[]},
+{t:"Web server / web browser", d:"A server stores and sends web pages. A browser requests and shows them.", e:"", g:"Internet", rq:[12,31]},
+{t:"Internet service provider (ISP)", d:"The company that connects you to the Internet.", e:"Comcast, AT&T", g:"Internet", rq:[16]},
+// Impact & Security
+{t:"Digital divide", d:"The gap between people who have computers, Internet, and skills and people who don't.", e:"", g:"Impact & Security", rq:[5]},
+{t:"Copyright", d:"The creator automatically owns their work. Others need permission to use it.", e:"", g:"Impact & Security", rq:[15]},
+{t:"Creative Commons", d:"A license where the creator gives permission in advance to share/use/remix.", e:"A free e-book others can modify", g:"Impact & Security", rq:[15]},
+{t:"Freeware / shareware", d:"Software that's free (or free to try) to download.", e:"", g:"Impact & Security", rq:[42]},
+{t:"Peer-to-peer network", d:"Computers share files directly with each other.", e:"Torrent sharing", g:"Impact & Security", rq:[15]},
+{t:"Software piracy", d:"Using or copying software without a proper license.", e:"One single-user copy on a whole lab", g:"Impact & Security", rq:[42]},
+{t:"Moore's Law", d:"Computing power roughly doubles about every 2 years. Used for planning goals.", e:"", g:"Impact & Security", rq:[23]},
+{t:"Credibility", d:"How trustworthy a source is.", e:"Fact-checked newspaper vs random post", g:"Impact & Security", rq:[21]},
+{t:"Cookie", d:"A small file a website saves in your browser to remember you and track activity.", e:"Shopping cart, ad tracking", g:"Impact & Security", rq:[24,39]},
+{t:"Private / anonymous browsing", d:"Doesn't save history or cookies on YOUR computer, but the network can still see you.", e:"", g:"Impact & Security", rq:[24]},
+{t:"PII", d:"Personally identifiable information.", e:"Name, address, birthday, SSN", g:"Impact & Security", rq:[]},
+{t:"Phishing", d:"A fake message that tricks you into giving info or clicking a link.", e:"\"Click here to reset your password\"", g:"Impact & Security", rq:[43]},
+{t:"Encryption", d:"Scrambling data so only someone with the key can read it.", e:"", g:"Impact & Security", rq:[36,37]},
+{t:"Public key encryption", d:"Anyone locks it with your public key, and only your private key unlocks it.", e:"Online checkout", g:"Impact & Security", rq:[36,39]},
+{t:"Digital certificate", d:"Proves a website really owns its public key. Issued by a certificate authority.", e:"The lock icon in your browser", g:"Impact & Security", rq:[37]},
+{t:"Certificate authority", d:"A trusted organization that issues digital certificates.", e:"", g:"Impact & Security", rq:[37]},
+{t:"Cybersecurity", d:"Protecting computers, data, and people from attacks.", e:"", g:"Impact & Security", rq:[36]},
+// Simulations
+{t:"Simulation", d:"A simplified computer model of something real, often using random numbers.", e:"Bank line wait times, car crash tests", g:"Simulations", rq:[2,8,44,58]},
+{t:"Model / assumption", d:"The simplified version of reality a simulation uses. Assumptions = details left out or guessed.", e:"", g:"Simulations", rq:[44,58]},
+// Algorithms
+{t:"Algorithm", d:"A step-by-step set of instructions to solve a problem.", e:"", g:"Algorithms", rq:[30,46,64,65]},
+{t:"Sequencing / selection / iteration", d:"The 3 building blocks: steps in order, IF decisions, and loops.", e:"", g:"Algorithms", rq:[]},
+{t:"Efficiency", d:"How much time/memory an algorithm uses as the input grows.", e:"", g:"Algorithms", rq:[9,29,61]},
+{t:"Reasonable time", d:"Steps grow like a polynomial (n, n<sup>2</sup>, n<sup>3</sup>).", e:"Linear search, sorting", g:"Algorithms", rq:[61]},
+{t:"Unreasonable time", d:"Steps grow exponentially or faster (2<sup>n</sup>, n!).", e:"Checking every possible route", g:"Algorithms", rq:[3,32,61]},
+{t:"Heuristic", d:"A shortcut that finds a good-enough answer when the exact one takes too long.", e:"Approximate shortest route", g:"Algorithms", rq:[3,32,69]},
+{t:"Optimization problem", d:"Finding the BEST answer (shortest, cheapest, best move).", e:"Shortest driving route", g:"Algorithms", rq:[3,69]},
+{t:"Decidable problem", d:"An algorithm can give a correct yes/no answer for every input.", e:"Is a number even?", g:"Algorithms", rq:[59]},
+{t:"Undecidable problem", d:"No algorithm can give a correct yes/no answer for every input.", e:"The halting problem", g:"Algorithms", rq:[45,57,59,65]},
+{t:"Linear search", d:"Check items one by one. Works on any list.", e:"", g:"Algorithms", rq:[55]},
+{t:"Binary search", d:"Check the middle, cut the list in half, repeat. The list must be sorted.", e:"10,000 items takes about 14 checks", g:"Algorithms", rq:[47,55,63]},
+{t:"Sequential computing", d:"Steps run one at a time.", e:"Algorithm A in #30", g:"Algorithms", rq:[30]},
+{t:"Parallel computing", d:"Parts of a task run at the same time on multiple processors.", e:"Algorithm B in #30", g:"Algorithms", rq:[30]},
+{t:"Distributed computing", d:"A task is spread across multiple computers.", e:"", g:"Algorithms", rq:[]},
+{t:"Speedup", d:"Sequential time divided by parallel time.", e:"100 s / 50 s = 2", g:"Algorithms", rq:[]},
+// Programming
+{t:"Variable", d:"A named place to store a value.", e:"score ← 10", g:"Programming", rq:[70]},
+{t:"Assignment (←)", d:"Work out the right side, then store it in the variable on the left.", e:"b ← x + b", g:"Programming", rq:[70,54]},
+{t:"Expression", d:"Something that gets calculated to a value.", e:"c + d / 2", g:"Programming", rq:[70]},
+{t:"MOD", d:"The remainder after dividing.", e:"17 MOD 5 = 2. n MOD 2 = 1 means odd", g:"Programming", rq:[51]},
+{t:"Boolean", d:"A value that is either true or false.", e:"(numberOfAbsences ≤ 5)", g:"Programming", rq:[49]},
+{t:"Logical operators (AND, OR, NOT)", d:"AND = both true. OR = at least one true. NOT = flip it.", e:"", g:"Programming", rq:[49]},
+{t:"Conditional / IF-ELSE", d:"Runs code only when a condition is true. ELSE runs when it's false.", e:"", g:"Programming", rq:[66,48,51]},
+{t:"Procedure / function", d:"A named, reusable block of code.", e:"getRange(min, max, promptString)", g:"Programming", rq:[67,25,62]},
+{t:"Parameter / argument", d:"Parameter = the input name in the procedure. Argument = the actual value you pass in.", e:"In MoveAndTurn(2, 1), 2 and 1 are arguments", g:"Programming", rq:[25,28,67]},
+{t:"RETURN", d:"Sends a value back to the caller and ends the procedure.", e:"RETURN(count)", g:"Programming", rq:[62,67]},
+{t:"Procedural abstraction", d:"Using a procedure without needing to know how it works inside. Write once, reuse.", e:"Sort(list)", g:"Programming", rq:[53,67]},
+{t:"List", d:"An ordered collection of values. AP lists start at index 1.", e:"[\"abc\", \"def\"]", g:"Programming", rq:[50,53,63]},
+{t:"Index / element", d:"Index = a position number. Element = the value at that position.", e:"wordList[3] = \"ghi\"", g:"Programming", rq:[50]},
+{t:"String", d:"Text made of characters (also indexed from 1 in AP).", e:"\"ghi\"", g:"Programming", rq:[50]},
+{t:"Iteration / loop", d:"Repeating code: REPEAT n TIMES, REPEAT UNTIL, FOR EACH.", e:"", g:"Programming", rq:[52,56,60]},
+{t:"Nested loop", d:"A loop inside a loop. The total number of runs multiply.", e:"REPEAT x inside REPEAT y = x * y", g:"Programming", rq:[52]},
+{t:"Traversal", d:"Going through every element of a list.", e:"FOR EACH item IN myList", g:"Programming", rq:[62]},
+{t:"RANDOM(a, b)", d:"A random whole number from a to b, including both.", e:"RANDOM(1, 4) gives 1, 2, 3, or 4", g:"Programming", rq:[48,60,68]},
+{t:"Trace table", d:"A table where you track each variable's value line by line.", e:"", g:"Programming", rq:[70]}
 ];
 
 const TOPICS = ["Data & Binary","Data Analysis","Internet","Impact & Security","Simulations","Algorithms","Programming"];
 const LS = "csp_sem1_final_v1";
 const store = (()=>{ try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return localStorage; }catch(e){ const m={}; return {getItem:k=>m[k]||null,setItem:(k,v)=>{m[k]=v},removeItem:k=>{delete m[k]}}; } })();
 let S = JSON.parse(store.getItem(LS) || "{}");
-S.q = S.q || {}; S.missed = S.missed || {}; S.tests = S.tests || []; S.learned = S.learned || {}; S.focus = S.focus || "hl";
+S.q = S.q || {}; S.missed = S.missed || {}; S.tests = S.tests || []; S.learned = S.learned || {}; S.tries = S.tries || {}; S.vknow = S.vknow || {}; S.focus = S.focus || "hl";
 function save(){ store.setItem(LS, JSON.stringify(S)); }
 const L = i => "ABCD"[i];
 const ALL = {}; REVIEW.forEach(q=>ALL[q.id]=q); TWINS.forEach(q=>ALL[q.id]=q);
@@ -431,7 +622,7 @@ let view = "home"; let timerHandle = null;
 (function(){ const t=new Date(2026,11,10,8,0,0); const d=Math.ceil((t-new Date())/864e5); document.getElementById("countdown").textContent = d>0 ? `Final: Thursday Dec 10 (in ${d} day${d===1?"":"s"}) - bring a charged Chromebook` : "Final: Thursday Dec 10 - good luck!"; })();
 
 document.getElementById("nav").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; go(b.dataset.v); });
-function go(v, arg){ if(timerHandle && v!=="test-run"){ clearInterval(timerHandle); timerHandle=null; } view=v; document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===v || (v==="test-run"&&b.dataset.v==="test"))); window.scrollTo(0,0); ({home,learn,review:()=>practice("review",arg),twins:()=>practice("twins",arg),test:testSetup,"test-run":testRun,missed,sheet})[v](arg); }
+function go(v, arg){ if(timerHandle && v!=="test-run"){ clearInterval(timerHandle); timerHandle=null; } view=v; document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===v || (v==="test-run"&&b.dataset.v==="test"))); window.scrollTo(0,0); ({home,learn,vocab,review:()=>practice("review",arg),twins:()=>practice("twins",arg),test:testSetup,"test-run":testRun,missed,sheet})[v](arg); }
 
 function topicStats(pool){ return TOPICS.map(t=>{ const qs=pool.filter(q=>q.topic===t); const tried=qs.filter(q=>S.q[q.id]); const right=tried.filter(q=>S.q[q.id].last===1); return {t, n:qs.length, tried:tried.length, right:right.length}; }); }
 
@@ -474,28 +665,108 @@ function askLine(stem){ const t=plain(stem); const qs=t.match(/[^.?!]*\?/g); let
 function isLong(q){ if(!q.stem) return false; const t=plain(q.stem); const avg=q.choices.reduce((s,c)=>s+plain(c).length,0)/4; return t.length>330 || /\bI\.\s/.test(t) || avg>75 || /<pre/.test(q.choices.join("")); }
 
 // ---------- learn ----------
-const LESSON_TOPIC = {L1:"Data & Binary",L2:"Data Analysis",L3:"Internet",L4:"Impact & Security",L5:"Simulations",L6:"Algorithms",L7:"Programming",L8:"Programming"};
-function learn(id){
+function rqChip(n){ return PUB ? `<a href="#" class="chip" onclick="openTwin(${n});return false" title="Practice the twin of review #${n}">#${n}</a>` : `<a href="#" class="chip" onclick="openReview(${n});return false" title="Open review #${n}">#${n}</a>`; }
+function lessonScore(l){ let n=0, r=0; l.skills.forEach((s,si)=>s.tries.forEach((t,ti)=>{ n++; const v=S.tries[`${l.id}-${si}-${ti}`]; if(v===1) r++; })); const tried=l.skills.reduce((a,s,si)=>a+s.tries.filter((t,ti)=>S.tries[`${l.id}-${si}-${ti}`]!==undefined).length,0); return {n,r,tried}; }
+function learn(id, skillIdx){
   if (!id){
-    const done = LESSONS.filter(l=>S.learned[l.id]).length;
-    app.innerHTML = `<div class="card"><h2>Learn first, then practice</h2>
-    <p class="mut">Go in order. Each lesson explains the idea in plain words and ends with <b>Check yourself</b> questions (click to reveal the answer). After each one, hit <b>Practice this topic</b> to do its twin questions. Lesson 0 is the long-question reading method, so start there.</p>
-    <div class="bar"><i style="width:${done/LESSONS.length*100}%"></i></div><p class="small mut">${done} of ${LESSONS.length} lessons done</p>
-    ${LESSONS.map(l=>`<div class="lesson-row" onclick="learn('${l.id}')"><div><div class="lt">${l.id.slice(1)}. ${l.title}</div><div class="small mut">${l.unit} - about ${l.mins} min</div></div><span class="done-badge">${S.learned[l.id]?"DONE":""}</span></div>`).join("")}
-    </div>`;
-    return;
+    const rqMap={}; LESSONS.forEach(l=>l.skills.forEach((s,si)=>s.rq.forEach(n=>{ (rqMap[n]=rqMap[n]||[]).push([l.id,si]); })));
+    app.innerHTML = `<div class="card lessonwrap"><h2>Learn first, then practice</h2>
+    <p>Each lesson is broken into small <b>skills</b>. For every skill you get the idea in plain words, a worked example, and <b>Try it</b> questions that grade you instantly. Your first answer on each Try it is what counts toward your score.</p>
+    <p class="small mut">Go in order. Lesson 0 is how to read long questions, so do that one first.</p>
+    ${LESSONS.map(l=>{ const sc=lessonScore(l); const pct=sc.n?Math.round(sc.r/sc.n*100):0; return `<div class="lesson-row" onclick="learn('${l.id}')"><div style="flex:1"><div class="lt">${l.id.slice(1)}. ${l.title}</div><div class="small mut">${l.unit} - ${l.skills.length} skill${l.skills.length>1?"s":""} - about ${l.mins} min</div><div class="bar" style="max-width:260px"><i style="width:${pct}%;background:${pct>=80?"var(--ok)":"var(--acc)"}"></i></div></div><div class="done-badge" style="color:${sc.tried===sc.n&&pct>=80?"var(--ok)":"var(--mut)"}">${sc.tried?`${sc.r}/${sc.n} right`:"not started"}</div></div>`; }).join("")}
+    </div>
+    <div class="card"><h3 style="margin-top:0">Where is each review question taught?</h3><p class="small mut">Click a number to jump to the skill that teaches how to do it.</p>
+    <div class="numgrid">${Array.from({length:70},(_,i)=>i+1).map(n=>{ const m=rqMap[n]; return m?`<button class="num" onclick="learn('${m[0][0]}',${m[0][1]})">${n}</button>`:""; }).join("")}</div></div>`;
+    window.scrollTo(0,0); return;
   }
   const k = LESSONS.findIndex(l=>l.id===id); const l = LESSONS[k];
   const prevL = LESSONS[k-1], nextL = LESSONS[k+1];
   const practiceBtn = id==="L0"
     ? `<button class="btn" onclick="S.focus='predict';save();go('twins',{only:'long'})">Practice long questions (predict-first mode)</button>`
-    : `<button class="btn" onclick="go('twins',{topic:'${LESSON_TOPIC[id]}'})">Practice this topic (twins)</button>`;
-  app.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><button class="btn ghost" onclick="learn()">All lessons</button><span class="small mut">${l.unit} - about ${l.mins} min</span></div>
-  <h2 style="margin-top:12px">${id.slice(1)}. ${l.title}</h2>${l.html}
-  <div class="row" style="margin-top:16px"><label><input type="checkbox" id="ldone" ${S.learned[id]?"checked":""}> I understand this lesson</label></div>
-  <div class="row" style="margin-top:12px">${practiceBtn}${prevL?`<button class="btn ghost" onclick="learn('${prevL.id}')">Prev lesson</button>`:""}${nextL?`<button class="btn sec" onclick="learn('${nextL.id}')">Next lesson</button>`:""}</div></div>`;
-  document.getElementById("ldone").onchange=e=>{ if(e.target.checked) S.learned[id]=Date.now(); else delete S.learned[id]; save(); };
-  window.scrollTo(0,0);
+    : `<button class="btn" onclick="go('twins',{topic:'${l.topic}'})">Practice this topic (twins)</button>`;
+  app.innerHTML = `<div class="card lessonwrap"><div class="row" style="justify-content:space-between"><button class="btn ghost" onclick="learn()">All lessons</button><span class="small mut">${l.unit} - about ${l.mins} min</span></div>
+  <h2 style="margin-top:12px">${id.slice(1)}. ${l.title}</h2>
+  <div class="why">${l.why}</div>
+  <div class="small mut" style="margin:6px 0 4px">Skills in this lesson: ${l.skills.map((s,si)=>`<a href="#sk${si}" onclick="document.getElementById('sk${si}').scrollIntoView({behavior:'smooth'});return false">${si+1}. ${s.t}</a>`).join(" &nbsp;|&nbsp; ")}</div>
+  </div>
+  ${l.skills.map((s,si)=>`<div class="card lessonwrap skill" id="sk${si}">
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><h3 style="margin:0">Skill ${si+1}: ${s.t}</h3>${s.rq.length?`<div class="small">On the review: ${s.rq.map(rqChip).join(" ")}</div>`:""}</div>
+    <div class="lbl">The idea</div>
+    <ul class="idea">${s.idea.map(x=>`<li>${x}</li>`).join("")}</ul>
+    ${s.ex?`<div class="lbl">Example</div><div class="ex">${s.ex}</div>`:""}
+    <div class="lbl">Try it</div>
+    ${s.tries.map((t,ti)=>tryHTML(l.id,si,ti,t)).join("")}
+  </div>`).join("")}
+  <div class="card lessonwrap"><div id="lscore"></div>
+  <div class="row" style="margin-top:12px">${practiceBtn}${prevL?`<button class="btn ghost" onclick="learn('${prevL.id}')">Prev lesson</button>`:""}${nextL?`<button class="btn sec" onclick="learn('${nextL.id}')">Next lesson</button>`:""}<button class="btn ghost" onclick="resetLesson('${id}')">Reset Try its</button></div></div>`;
+  l.skills.forEach((s,si)=>s.tries.forEach((t,ti)=>bindTry(l.id,si,ti,t)));
+  updLScore(l);
+  if (skillIdx!==undefined){ setTimeout(()=>document.getElementById('sk'+skillIdx).scrollIntoView(),30); } else window.scrollTo(0,0);
+}
+function tryHTML(lid,si,ti,t){
+  const key=`${lid}-${si}-${ti}`;
+  return `<div class="try" id="try-${key}"><div class="tq">${t.q}</div>${t.c.map((c,i)=>`<button class="tchoice" data-k="${key}" data-i="${i}"><span class="L">${L(i)}</span>${c}</button>`).join("")}<div class="tw"></div></div>`;
+}
+function bindTry(lid,si,ti,t){
+  const key=`${lid}-${si}-${ti}`; const box=document.getElementById('try-'+key);
+  const btns=[...box.querySelectorAll('.tchoice')];
+  const reveal=(pick, first)=>{ btns.forEach(b=>{ const i=+b.dataset.i; b.disabled=true; if(i===t.a) b.classList.add('right'); else if(i===pick) b.classList.add('wrong'); });
+    const ok = pick===t.a; box.querySelector('.tw').innerHTML = `<div class="fb ${ok?"ok":"no"}"><b>${ok?"Yes!":"Not quite."}</b> ${ok?"":"Answer: <b>"+L(t.a)+"</b>. "}${t.w}</div>${ok||!first?"":`<button class="btn ghost small" style="margin-top:6px" onclick="retry('${key}')">Try it again</button>`}`; };
+  btns.forEach(b=>b.onclick=()=>{ const pick=+b.dataset.i; const first = S.tries[key]===undefined; if(first){ S.tries[key]= pick===t.a?1:0; save(); } reveal(pick, true); const l=LESSONS.find(x=>x.id===lid); updLScore(l); });
+}
+function retry(key){ const box=document.getElementById('try-'+key); box.querySelectorAll('.tchoice').forEach(b=>{ b.disabled=false; b.classList.remove('right','wrong'); }); box.querySelector('.tw').innerHTML='<div class="small mut">Your first answer still counts for the score. This one is just for practice.</div>'; }
+function updLScore(l){ const el=document.getElementById('lscore'); if(!el) return; const sc=lessonScore(l); const pct=sc.n?Math.round(sc.r/sc.n*100):0;
+  el.innerHTML = `<h3 style="margin-top:0">Do you understand this lesson?</h3><p>Try its answered: <b>${sc.tried}/${sc.n}</b> &nbsp; Right on the first try: <b>${sc.r}/${sc.n}</b></p>` + (sc.tried<sc.n ? `<p class="small mut">Finish every Try it to see your result.</p>` : pct>=80 ? `<p class="fb ok"><b>You've got it.</b> Now lock it in with the twin questions for this topic.</p>` : `<p class="fb no"><b>Not solid yet.</b> Re-read the skills you missed (the red ones), hit Reset Try its, and go again before practicing.</p>`); }
+function resetLesson(id){ Object.keys(S.tries).filter(k=>k.startsWith(id+'-')).forEach(k=>delete S.tries[k]); save(); learn(id); }
+
+// ---------- vocab ----------
+let VQ=null;
+function vocab(mode){
+  mode = mode || (VQ && VQ.mode) || "list";
+  const grp = (VQ && VQ.grp) || "All"; const onlyRev = VQ ? VQ.onlyRev : false;
+  VQ = {mode, grp, onlyRev, i:0, flip:false, score:0, n:0, list:null};
+  renderVocab();
+}
+function vPool(){ return VOCAB.filter(v=>(VQ.grp==="All"||v.g===VQ.grp) && (!VQ.onlyRev || v.rq.length)); }
+function renderVocab(){
+  const pool = vPool(); const known = pool.filter(v=>S.vknow[v.t]).length;
+  let h = `<div class="card lessonwrap"><h2>Vocab you need for the final</h2>
+  <p>These are the terms the Semester 1 Review uses or expects you to know. Terms marked <span class="chip" style="cursor:default">on review</span> show up in a review question. You don't need to memorize the exact wording, just know what each one <b>means</b> and be able to <b>spot it in a scenario</b>.</p>
+  <div class="row"><label>Topic <select id="vG">${["All"].concat(TOPICS).map(t=>`<option ${t===VQ.grp?"selected":""}>${t}</option>`).join("")}</select></label>
+  <label><input type="checkbox" id="vR" ${VQ.onlyRev?"checked":""}> Only terms on the review</label>
+  <span class="small mut">${known}/${pool.length} marked "I know it"</span></div>
+  <div class="row" style="margin-top:10px">${[["list","List"],["cards","Flashcards"],["quiz","Quiz me"]].map(([m,n])=>`<button class="btn ${VQ.mode===m?"":"ghost"}" onclick="VQ.mode='${m}';VQ.i=0;VQ.score=0;VQ.n=0;VQ.list=null;renderVocab()">${n}</button>`).join("")}</div></div>`;
+  if (VQ.mode==="list"){
+    h += TOPICS.filter(t=>pool.some(v=>v.g===t)).map(t=>`<div class="card lessonwrap"><h3 style="margin-top:0">${t}</h3>${pool.filter(v=>v.g===t).map(v=>`<div class="vrow"><div style="flex:1"><b>${v.t}</b> ${v.rq.length?`<span class="chip" style="cursor:default">on review</span>`:""}<div>${v.d}</div>${v.e?`<div class="small mut">Example: ${v.e}</div>`:""}${v.rq.length?`<div class="small">Review: ${v.rq.map(rqChip).join(" ")}</div>`:""}</div><label class="small" style="white-space:nowrap"><input type="checkbox" data-t="${esc(v.t)}" ${S.vknow[v.t]?"checked":""}> I know it</label></div>`).join("")}</div>`).join("");
+  } else if (VQ.mode==="cards"){
+    if (!VQ.list) VQ.list = shuffle(pool.filter(v=>!S.vknow[v.t]).length ? pool.filter(v=>!S.vknow[v.t]) : pool);
+    const v = VQ.list[VQ.i];
+    h += v ? `<div class="card lessonwrap"><p class="small mut">Card ${VQ.i+1} of ${VQ.list.length} (cards you already marked "I know it" are skipped)</p>
+      <div class="flash" onclick="VQ.flip=!VQ.flip;renderVocab()">${VQ.flip?`<div><div class="small mut">${v.t}</div><div style="font-size:20px;margin:8px 0">${v.d}</div>${v.e?`<div class="small mut">Example: ${v.e}</div>`:""}</div>`:`<div style="font-size:26px;font-weight:700">${v.t}</div><div class="small mut" style="margin-top:8px">Say what it means, then click to flip</div>`}</div>
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" onclick="VQ.i=Math.max(0,VQ.i-1);VQ.flip=false;renderVocab()">Back</button><button class="btn sec" onclick="VQ.i++;VQ.flip=false;renderVocab()">Still learning</button><button class="btn" onclick="S.vknow['${v.t.replace(/'/g,"\\'")}']=1;save();VQ.i++;VQ.flip=false;renderVocab()">I know it</button></div></div>`
+      : `<div class="card lessonwrap"><h3>Done with this set!</h3><button class="btn" onclick="VQ.list=null;VQ.i=0;renderVocab()">Go again</button></div>`;
+  } else {
+    if (!VQ.list) VQ.list = shuffle(pool);
+    const v = VQ.list[VQ.i];
+    if (!v) h += `<div class="card lessonwrap"><h3>Score: ${VQ.score}/${VQ.n}</h3><button class="btn" onclick="VQ.list=null;VQ.i=0;VQ.score=0;VQ.n=0;renderVocab()">Quiz again</button></div>`;
+    else {
+      const same = VOCAB.filter(x=>x.t!==v.t && x.g===v.g); const other = VOCAB.filter(x=>x.t!==v.t && x.g!==v.g);
+      const dis = shuffle(same).slice(0,3).concat(shuffle(other)).slice(0,3); const opts = shuffle([v].concat(dis));
+      h += `<div class="card lessonwrap"><p class="small mut">Question ${VQ.i+1} of ${VQ.list.length} - Score ${VQ.score}/${VQ.n}</p><p style="font-size:18px"><b>Which term matches?</b><br>${v.d}${v.e?`<br><span class="small mut">Example: ${v.e}</span>`:""}</p>
+      <div id="vopts">${opts.map(o=>`<button class="tchoice" data-t="${esc(o.t)}">${o.t}</button>`).join("")}</div><div id="vfb"></div></div>`;
+      app.innerHTML = h; bindVocabCtl();
+      const btns=[...document.querySelectorAll('#vopts .tchoice')];
+      btns.forEach(b=>b.onclick=()=>{ const ok = b.dataset.t===v.t; VQ.n++; if(ok) VQ.score++; else delete S.vknow[v.t]; save(); btns.forEach(x=>{ x.disabled=true; if(x.dataset.t===v.t) x.classList.add('right'); else if(x===b) x.classList.add('wrong'); });
+        document.getElementById('vfb').innerHTML = `<div class="fb ${ok?"ok":"no"}"><b>${ok?"Correct!":"It's "+v.t+"."}</b></div><button class="btn" style="margin-top:8px" onclick="VQ.i++;renderVocab()">Next</button>`; });
+      return;
+    }
+  }
+  app.innerHTML = h; bindVocabCtl();
+}
+function bindVocabCtl(){
+  document.getElementById('vG').onchange=e=>{ VQ.grp=e.target.value; VQ.list=null; VQ.i=0; VQ.score=0; VQ.n=0; renderVocab(); };
+  document.getElementById('vR').onchange=e=>{ VQ.onlyRev=e.target.checked; VQ.list=null; VQ.i=0; VQ.score=0; VQ.n=0; renderVocab(); };
+  document.querySelectorAll('.vrow input[type=checkbox]').forEach(c=>c.onchange=()=>{ if(c.checked) S.vknow[c.dataset.t]=1; else delete S.vknow[c.dataset.t]; save(); });
 }
 
 // ---------- practice (review or twins) ----------
