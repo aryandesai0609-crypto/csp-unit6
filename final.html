@@ -87,6 +87,11 @@ ul.idea{padding-left:20px;margin:0} ul.idea li{margin:7px 0}
 .chip{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:20px;background:var(--acc2);color:var(--acc);text-decoration:none;margin:1px}
 .vrow{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
 .flash{min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;border:2px solid var(--acc);border-radius:14px;padding:20px;cursor:pointer;background:#fff}
+.plan{margin:8px 0}
+.pitem{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;background:#fff;cursor:pointer}
+.pitem input{margin-top:5px;transform:scale(1.3)}
+.pwhen{font-weight:700;color:var(--acc);font-size:14px}
+.pitem:has(input:checked){background:var(--okb);border-color:#b2dfbe}
 @media (max-width:640px){main{padding:10px}.choice{min-width:56px;padding:10px 14px}}
 </style>
 </head>
@@ -508,105 +513,143 @@ const LESSONS = [
 ];
 
 const VOCAB = [
-// Data & Binary
-{t:"Bit", d:"The smallest unit of data: a single 0 or 1.", e:"3 bits can make 8 patterns.", g:"Data & Binary", rq:[6]},
-{t:"Byte", d:"8 bits.", e:"1 byte = 256 possible values.", g:"Data & Binary", rq:[]},
-{t:"Binary (base 2)", d:"A number system that uses only 0 and 1.", e:"1001010 = 74", g:"Data & Binary", rq:[18]},
-{t:"Decimal (base 10)", d:"The normal number system with digits 0-9.", e:"74", g:"Data & Binary", rq:[6,18]},
-{t:"Hexadecimal (base 16)", d:"A number system with digits 0-9 and A-F (A = 10 ... F = 15).", e:"Hex 56 = 86", g:"Data & Binary", rq:[19]},
-{t:"ASCII", d:"A code that gives every character a number.", e:"A = 65, G = 71, Z = 90", g:"Data & Binary", rq:[18,19]},
-{t:"Overflow error", d:"The result is too big for the number of bits, so it wraps around.", e:"3 bits: 5 + 3 gives 0", g:"Data & Binary", rq:[6]},
-{t:"Round-off error", d:"A decimal can't be stored exactly, so it's slightly off.", e:"0.1 + 0.2 = 0.30000000000000004", g:"Data & Binary", rq:[6]},
-{t:"Floating-point", d:"How computers store decimal numbers (approximately).", e:"Can cause round-off errors", g:"Data & Binary", rq:[6]},
-{t:"Lossless compression", d:"Makes a file smaller, and the exact original can be restored.", e:"Zip files, a photo negative", g:"Data & Binary", rq:[22,41]},
-{t:"Lossy compression", d:"Makes a file much smaller, but some detail is lost forever.", e:"JPG, MP3, streaming video", g:"Data & Binary", rq:[11,22]},
-{t:"Bits per second (bit rate)", d:"How much data represents each second of audio/video. Fewer = lower quality.", e:"A low-bit-rate song sounds worse", g:"Data & Binary", rq:[11]},
-{t:"Pixel / RGB", d:"A pixel is one dot of an image. RGB = its red, green, and blue values (0-255 each).", e:"(255, 0, 0) = red", g:"Data & Binary", rq:[22]},
-// Data analysis
-{t:"Data", d:"The actual content.", e:"The text of a post, the photo, the voice on a call", g:"Data Analysis", rq:[4,35]},
-{t:"Metadata", d:"Data ABOUT data.", e:"Time posted, author, location, phone numbers called", g:"Data Analysis", rq:[4,35]},
-{t:"Data set / database", d:"An organized collection of data (rows and fields).", e:"Movie purchases by date, title, city, count", g:"Data Analysis", rq:[1,7,10]},
-{t:"Geolocation data", d:"Data about where something is (GPS location).", e:"Tracking collars on animals", g:"Data Analysis", rq:[20]},
-{t:"Correlation vs causation", d:"Two things happening together doesn't mean one causes the other.", e:"Ice cream sales and sunburns both rise in summer", g:"Data Analysis", rq:[]},
-// Internet
-{t:"Internet", d:"A network of networks: computers and routers connected by many paths.", e:"", g:"Internet", rq:[31]},
-{t:"IP address", d:"A unique number given to every device on the Internet so data can reach it.", e:"A new laptop gets one when it connects", g:"Internet", rq:[38,39]},
-{t:"Packet", d:"A small chunk of a file sent over the Internet. Packets can take different routes and get reassembled.", e:"A web page arrives in many packets", g:"Internet", rq:[12]},
-{t:"Protocol", d:"An agreed-upon set of rules for how computers communicate.", e:"TCP/IP, HTTP", g:"Internet", rq:[31,40]},
-{t:"TCP", d:"Protocol that makes sure all packets arrive and resends missing ones.", e:"", g:"Internet", rq:[12]},
-{t:"HTTP / HTTPS", d:"Protocol for web pages. HTTPS is the encrypted version.", e:"", g:"Internet", rq:[40]},
-{t:"DNS (domain name system)", d:"Turns domain names into IP addresses, like a phone book.", e:"example.com becomes an IP address", g:"Internet", rq:[14,40]},
-{t:"Subdomain", d:"A name added to the LEFT of a domain.", e:"about.example.com is inside example.com", g:"Internet", rq:[14]},
-{t:"Router / routing", d:"Routers pick the path packets take. Routing = choosing that path.", e:"", g:"Internet", rq:[40]},
-{t:"Redundancy", d:"Having extra paths so there's a backup.", e:"Many routes between two cities", g:"Internet", rq:[33,40]},
-{t:"Fault tolerant", d:"Keeps working even when some parts fail.", e:"The Internet reroutes around a broken cable", g:"Internet", rq:[40,37]},
-{t:"Bandwidth", d:"How much data can be sent per second.", e:"100 megabits per second", g:"Internet", rq:[]},
-{t:"Web server / web browser", d:"A server stores and sends web pages. A browser requests and shows them.", e:"", g:"Internet", rq:[12,31]},
-{t:"Internet service provider (ISP)", d:"The company that connects you to the Internet.", e:"Comcast, AT&T", g:"Internet", rq:[16]},
-// Impact & Security
-{t:"Digital divide", d:"The gap between people who have computers, Internet, and skills and people who don't.", e:"", g:"Impact & Security", rq:[5]},
-{t:"Copyright", d:"The creator automatically owns their work. Others need permission to use it.", e:"", g:"Impact & Security", rq:[15]},
-{t:"Creative Commons", d:"A license where the creator gives permission in advance to share/use/remix.", e:"A free e-book others can modify", g:"Impact & Security", rq:[15]},
-{t:"Freeware / shareware", d:"Software that's free (or free to try) to download.", e:"", g:"Impact & Security", rq:[42]},
-{t:"Peer-to-peer network", d:"Computers share files directly with each other.", e:"Torrent sharing", g:"Impact & Security", rq:[15]},
-{t:"Software piracy", d:"Using or copying software without a proper license.", e:"One single-user copy on a whole lab", g:"Impact & Security", rq:[42]},
-{t:"Moore's Law", d:"Computing power roughly doubles about every 2 years. Used for planning goals.", e:"", g:"Impact & Security", rq:[23]},
-{t:"Credibility", d:"How trustworthy a source is.", e:"Fact-checked newspaper vs random post", g:"Impact & Security", rq:[21]},
-{t:"Cookie", d:"A small file a website saves in your browser to remember you and track activity.", e:"Shopping cart, ad tracking", g:"Impact & Security", rq:[24,39]},
-{t:"Private / anonymous browsing", d:"Doesn't save history or cookies on YOUR computer, but the network can still see you.", e:"", g:"Impact & Security", rq:[24]},
-{t:"PII", d:"Personally identifiable information.", e:"Name, address, birthday, SSN", g:"Impact & Security", rq:[]},
-{t:"Phishing", d:"A fake message that tricks you into giving info or clicking a link.", e:"\"Click here to reset your password\"", g:"Impact & Security", rq:[43]},
-{t:"Encryption", d:"Scrambling data so only someone with the key can read it.", e:"", g:"Impact & Security", rq:[36,37]},
-{t:"Public key encryption", d:"Anyone locks it with your public key, and only your private key unlocks it.", e:"Online checkout", g:"Impact & Security", rq:[36,39]},
-{t:"Digital certificate", d:"Proves a website really owns its public key. Issued by a certificate authority.", e:"The lock icon in your browser", g:"Impact & Security", rq:[37]},
-{t:"Certificate authority", d:"A trusted organization that issues digital certificates.", e:"", g:"Impact & Security", rq:[37]},
-{t:"Cybersecurity", d:"Protecting computers, data, and people from attacks.", e:"", g:"Impact & Security", rq:[36]},
-// Simulations
-{t:"Simulation", d:"A simplified computer model of something real, often using random numbers.", e:"Bank line wait times, car crash tests", g:"Simulations", rq:[2,8,44,58]},
-{t:"Model / assumption", d:"The simplified version of reality a simulation uses. Assumptions = details left out or guessed.", e:"", g:"Simulations", rq:[44,58]},
-// Algorithms
-{t:"Algorithm", d:"A step-by-step set of instructions to solve a problem.", e:"", g:"Algorithms", rq:[30,46,64,65]},
-{t:"Sequencing / selection / iteration", d:"The 3 building blocks: steps in order, IF decisions, and loops.", e:"", g:"Algorithms", rq:[]},
-{t:"Efficiency", d:"How much time/memory an algorithm uses as the input grows.", e:"", g:"Algorithms", rq:[9,29,61]},
-{t:"Reasonable time", d:"Steps grow like a polynomial (n, n<sup>2</sup>, n<sup>3</sup>).", e:"Linear search, sorting", g:"Algorithms", rq:[61]},
-{t:"Unreasonable time", d:"Steps grow exponentially or faster (2<sup>n</sup>, n!).", e:"Checking every possible route", g:"Algorithms", rq:[3,32,61]},
-{t:"Heuristic", d:"A shortcut that finds a good-enough answer when the exact one takes too long.", e:"Approximate shortest route", g:"Algorithms", rq:[3,32,69]},
-{t:"Optimization problem", d:"Finding the BEST answer (shortest, cheapest, best move).", e:"Shortest driving route", g:"Algorithms", rq:[3,69]},
-{t:"Decidable problem", d:"An algorithm can give a correct yes/no answer for every input.", e:"Is a number even?", g:"Algorithms", rq:[59]},
-{t:"Undecidable problem", d:"No algorithm can give a correct yes/no answer for every input.", e:"The halting problem", g:"Algorithms", rq:[45,57,59,65]},
-{t:"Linear search", d:"Check items one by one. Works on any list.", e:"", g:"Algorithms", rq:[55]},
-{t:"Binary search", d:"Check the middle, cut the list in half, repeat. The list must be sorted.", e:"10,000 items takes about 14 checks", g:"Algorithms", rq:[47,55,63]},
-{t:"Sequential computing", d:"Steps run one at a time.", e:"Algorithm A in #30", g:"Algorithms", rq:[30]},
-{t:"Parallel computing", d:"Parts of a task run at the same time on multiple processors.", e:"Algorithm B in #30", g:"Algorithms", rq:[30]},
-{t:"Distributed computing", d:"A task is spread across multiple computers.", e:"", g:"Algorithms", rq:[]},
-{t:"Speedup", d:"Sequential time divided by parallel time.", e:"100 s / 50 s = 2", g:"Algorithms", rq:[]},
-// Programming
-{t:"Variable", d:"A named place to store a value.", e:"score ← 10", g:"Programming", rq:[70]},
-{t:"Assignment (←)", d:"Work out the right side, then store it in the variable on the left.", e:"b ← x + b", g:"Programming", rq:[70,54]},
-{t:"Expression", d:"Something that gets calculated to a value.", e:"c + d / 2", g:"Programming", rq:[70]},
-{t:"MOD", d:"The remainder after dividing.", e:"17 MOD 5 = 2. n MOD 2 = 1 means odd", g:"Programming", rq:[51]},
-{t:"Boolean", d:"A value that is either true or false.", e:"(numberOfAbsences ≤ 5)", g:"Programming", rq:[49]},
-{t:"Logical operators (AND, OR, NOT)", d:"AND = both true. OR = at least one true. NOT = flip it.", e:"", g:"Programming", rq:[49]},
-{t:"Conditional / IF-ELSE", d:"Runs code only when a condition is true. ELSE runs when it's false.", e:"", g:"Programming", rq:[66,48,51]},
-{t:"Procedure / function", d:"A named, reusable block of code.", e:"getRange(min, max, promptString)", g:"Programming", rq:[67,25,62]},
-{t:"Parameter / argument", d:"Parameter = the input name in the procedure. Argument = the actual value you pass in.", e:"In MoveAndTurn(2, 1), 2 and 1 are arguments", g:"Programming", rq:[25,28,67]},
-{t:"RETURN", d:"Sends a value back to the caller and ends the procedure.", e:"RETURN(count)", g:"Programming", rq:[62,67]},
-{t:"Procedural abstraction", d:"Using a procedure without needing to know how it works inside. Write once, reuse.", e:"Sort(list)", g:"Programming", rq:[53,67]},
-{t:"List", d:"An ordered collection of values. AP lists start at index 1.", e:"[\"abc\", \"def\"]", g:"Programming", rq:[50,53,63]},
-{t:"Index / element", d:"Index = a position number. Element = the value at that position.", e:"wordList[3] = \"ghi\"", g:"Programming", rq:[50]},
-{t:"String", d:"Text made of characters (also indexed from 1 in AP).", e:"\"ghi\"", g:"Programming", rq:[50]},
-{t:"Iteration / loop", d:"Repeating code: REPEAT n TIMES, REPEAT UNTIL, FOR EACH.", e:"", g:"Programming", rq:[52,56,60]},
-{t:"Nested loop", d:"A loop inside a loop. The total number of runs multiply.", e:"REPEAT x inside REPEAT y = x * y", g:"Programming", rq:[52]},
-{t:"Traversal", d:"Going through every element of a list.", e:"FOR EACH item IN myList", g:"Programming", rq:[62]},
-{t:"RANDOM(a, b)", d:"A random whole number from a to b, including both.", e:"RANDOM(1, 4) gives 1, 2, 3, or 4", g:"Programming", rq:[48,60,68]},
-{t:"Trace table", d:"A table where you track each variable's value line by line.", e:"", g:"Programming", rq:[70]}
+// ===== Unit 1 =====
+{u:"Unit 1",t:"Bit",d:"A contraction of \"Binary Digit\"; the single unit of information in a computer, typically represented as a 0 or 1",p:"One 0 or 1. The smallest piece of data.",e:"3 bits can make 8 patterns (000 to 111).",rq:[6,13,17]},
+{u:"Unit 1",t:"Byte",d:"8 bits",p:"A group of 8 bits, which can make 256 values.",e:"One ASCII character fits in a byte.",rq:[]},
+{u:"Unit 1",t:"Binary",d:"A way of representing information using only two options.",p:"Base 2: only 0s and 1s. Place values are 1, 2, 4, 8, 16, 32, 64...",e:"1001010 = 64 + 8 + 2 = 74",rq:[18]},
+{u:"Unit 1",t:"Decimal",d:"A system for representing numbers using ten symbols, combinations of the digits 0 - 9.",p:"Normal base-10 numbers.",e:"74",rq:[6,18,19]},
+{u:"Unit 1",t:"Overflow Error",d:"Error from attempting to represent a number that is too large.",p:"The answer needs more bits than you have, so it wraps around.",e:"3 bits: 5 + 3 = 8 needs 4 bits, so it shows 0.",rq:[6]},
+{u:"Unit 1",t:"Round-off Error",d:"Error from attempting to represent a number that is too precise. The value is rounded.",p:"A decimal can't be stored exactly, so it ends up slightly off.",e:"0.1 + 0.2 = 0.30000000000000004",rq:[6]},
+{u:"Unit 1",t:"Analog Data",d:"Data with values that change continuously, or smoothly, over time. Some examples of analog data include music, colors of a painting, or position of a sprinter during a race.",p:"Smooth, real-world data with infinite in-between values.",e:"Sound waves, a sprinter's position",rq:[]},
+{u:"Unit 1",t:"Digital Data",d:"Data that changes discretely through a finite set of possible values",p:"Data stored as a limited set of exact values (bits).",e:"An MP3 file",rq:[]},
+{u:"Unit 1",t:"Sampling",d:"A process for creating a digital representation of analog data by measuring the analog data at regular intervals called samples.",p:"Turning analog into digital by measuring it again and again. More samples (more bits per second) = better quality.",e:"Recording a song 44,100 times per second",rq:[11]},
+{u:"Unit 1",t:"Data Compression",d:"A process for reducing the number of bits needed to represent a piece of information",p:"Making a file use fewer bits. There are always trade-offs.",e:"Zipping a folder",rq:[41]},
+{u:"Unit 1",t:"Lossless Compression",d:"A process for reducing the number of bits needed to represent something without losing any information. This process is reversible.",p:"Smaller file, and you can get the EXACT original back.",e:"Zip files, a photo negative (255 - x)",rq:[22,41]},
+{u:"Unit 1",t:"Lossy Compression",d:"A process for reducing the number of bits needed to represent something in which some information is lost or thrown away. This process is not reversible.",p:"Much smaller file, but some detail is gone forever.",e:"JPG, MP3, streaming video",rq:[11,22]},
+{u:"Unit 1",t:"Copyright",d:"A type of intellectual property that gives its owner the exclusive legal right to copy, distribute, adapt, display, and perform a creative work, usually for a limited time.",p:"The creator owns it. Everyone else needs permission.",e:"",rq:[15]},
+{u:"Unit 1",t:"Creative Commons",d:"A collection of public copyright licenses that enable the free distribution of an otherwise copyrighted work, used when an author wants to give people the right to share, use, and build upon a work that they have created",p:"The creator gives permission AHEAD OF TIME to share, use, or remix.",e:"A free e-book that others are allowed to modify",rq:[15]},
+{u:"Unit 1",t:"Intellectual Property",d:"A work or invention that is the result of creativity, such as a piece of writing or a design, to which one has rights and for which one may apply for a patent, copyright, trademark, etc.",p:"Stuff someone created with their mind, which they own the rights to.",e:"Songs, books, app designs",rq:[15,42]},
+{u:"Unit 1",t:"Open Access",d:"Online research output free of any and all restrictions on access and free of many restrictions on use, such as copyright or license restrictions",p:"Research anyone can read for free.",e:"A free online science journal",rq:[]},
+{u:"Unit 1",t:"Open Source",d:"Programs that are made freely available and may be redistributed and modified",p:"Free code anyone can see, change, and share.",e:"Linux, Firefox",rq:[]},
+// ===== Unit 2 =====
+{u:"Unit 2",t:"Computing Device",d:"Computers, including computers, tablets, servers, routers, and smart sensors",p:"Any machine that runs programs.",e:"Phone, router, smart thermostat",rq:[38]},
+{u:"Unit 2",t:"Computing System",d:"A group of computing devices and programs working together for a common purpose",p:"Devices plus software working as a team.",e:"A school's grading system",rq:[]},
+{u:"Unit 2",t:"Computing Network",d:"A group of interconnected computing devices capable of sending or receiving data.",p:"Connected devices that can send data to each other.",e:"Computers A-G in review #33",rq:[33,34]},
+{u:"Unit 2",t:"Path",d:"The series of connections between computing devices on a network starting with a sender and ending with a receiver.",p:"The route data takes from sender to receiver.",e:"A to E to D",rq:[33,34]},
+{u:"Unit 2",t:"Bandwidth",d:"The maximum amount of data that can be sent in a fixed amount of time, usually measured in bits per second.",p:"How much data per second a connection can carry.",e:"100 megabits per second",rq:[]},
+{u:"Unit 2",t:"Protocol",d:"An agreed-upon set of rules that specify the behavior of some system",p:"Rules everyone follows so devices can talk.",e:"TCP, IP, HTTP",rq:[31,40]},
+{u:"Unit 2",t:"IP Address",d:"The unique number assigned to each device on the Internet.",p:"A device's address on the Internet.",e:"Your laptop gets one when it joins Wi-Fi",rq:[38,39]},
+{u:"Unit 2",t:"Internet Protocol (IP)",d:"A protocol for sending data across the Internet that assigns unique numbers (IP addresses) to each connected device",p:"The rules for addressing and sending packets.",e:"",rq:[38]},
+{u:"Unit 2",t:"TCP (Transmission Control Protocol)",d:"A protocol for sending packets that does error-checking to ensure all packets are received and properly ordered.",p:"Makes sure every packet arrives and gets put in order, and resends missing ones.",e:"Loading a web page",rq:[12]},
+{u:"Unit 2",t:"Router",d:"A type of computer that forwards data across a network",p:"Passes packets along toward where they're going.",e:"",rq:[]},
+{u:"Unit 2",t:"Redundancy",d:"The inclusion of extra components so that a system can continue to work even if individual components fail, for example by having more than one path between any two connected devices in a network.",p:"Backup paths and parts.",e:"Many routes between two cities",rq:[33,40]},
+{u:"Unit 2",t:"Fault Tolerant",d:"Can continue to function even in the event of individual component failures. This is important because elements of complex systems like a computer network fail at unexpected times, often in groups.",p:"Keeps working when some parts break.",e:"Calls keep working after a cable is cut",rq:[40]},
+{u:"Unit 2",t:"Domain Name System (DNS)",d:"The system responsible for translating domain names like example.com into IP addresses",p:"The Internet's phone book: names to IP addresses.",e:"about.example.com is a subdomain of example.com",rq:[14]},
+{u:"Unit 2",t:"HTTP",d:"HyperText Transfer Protocol - the protocol used for transmitting web pages over the Internet",p:"The rules for sending web pages. HTTPS = encrypted.",e:"",rq:[40]},
+{u:"Unit 2",t:"DHCP",d:"Dynamic Host Configuration Protocol - a system that automatically assigns IP addresses to devices on a network",p:"Automatically hands out IP addresses when a device connects.",e:"Joining coffee shop Wi-Fi",rq:[38]},
+{u:"Unit 2",t:"Internet",d:"A computer network consisting of interconnected networks that use standardized, open (nonproprietary) communication protocols.",p:"A network of networks using open protocols, so any brand can join.",e:"",rq:[31]},
+{u:"Unit 2",t:"Packet",d:"A chunk of data sent over a network. Larger messages are divided into packets that may arrive at the destination in order, out-of-order, or not at all.",p:"A small piece of a file. Packets can take different routes and arrive out of order.",e:"",rq:[12]},
+{u:"Unit 2",t:"Packet Metadata",d:"Data added to packets to help route them through the network and reassemble the original message.",p:"The label on each packet (to, from, packet number).",e:"",rq:[12]},
+{u:"Unit 2",t:"Routing",d:"The process of finding a path from sender to receiver.",p:"Picking the route packets take.",e:"",rq:[40]},
+{u:"Unit 2",t:"UDP",d:"A protocol used on the internet for fast transmission of information but with minimal error checking",p:"Fast, but doesn't check for lost packets.",e:"Video calls, online games",rq:[]},
+{u:"Unit 2",t:"World Wide Web",d:"A system of linked pages, programs, and files.",p:"Web pages on the Internet. The Web is NOT the same as the Internet.",e:"",rq:[]},
+{u:"Unit 2",t:"Certificate Authority",d:"Issue digital certificates that validate the ownership of encryption keys used in secure communications and are based on a trust model.",p:"A trusted group that proves a website really owns its key.",e:"The lock icon on HTTPS sites",rq:[37]},
+{u:"Unit 2",t:"Digital Divide",d:"Differing access to computing devices and the Internet, based on socioeconomic, geographic, or demographic characteristics",p:"The gap between people who have tech/Internet and people who don't.",e:"Fix: lend hotspots. Doesn't fix: online-only forms.",rq:[5]},
+// ===== Unit 3 =====
+{u:"Unit 3",t:"User Interface",d:"The inputs and outputs that allow a user to interact with a piece of software. User interfaces can include a variety of forms such as buttons, menus, images, text, and graphics.",p:"What the user sees and clicks.",e:"Buttons, text boxes, screens in App Lab",rq:[]},
+{u:"Unit 3",t:"Input",d:"Data that are sent to a computer for processing by a program. Can come in a variety of forms, such as tactile interaction, audio, visuals, or text.",p:"What goes INTO the program.",e:"A click, typing, INPUT()",rq:[67]},
+{u:"Unit 3",t:"Output",d:"Any data that are sent from a program to a device. Can come in a variety of forms, such as tactile interaction, audio, visuals, or text.",p:"What comes OUT of the program.",e:"DISPLAY, console.log, a sound",rq:[]},
+{u:"Unit 3",t:"Program Statement",d:"A command or instruction. Sometimes also referred to as a code statement.",p:"One line or command of code.",e:"x ← 5",rq:[]},
+{u:"Unit 3",t:"Program",d:"A collection of program statements. Programs run (or \"execute\") one command at a time.",p:"A bunch of statements that run one at a time.",e:"",rq:[]},
+{u:"Unit 3",t:"Sequential Programming",d:"Program statements run in order, from top to bottom.",p:"Code runs line by line, top to bottom.",e:"",rq:[70]},
+{u:"Unit 3",t:"Event Driven Programming",d:"Some program statements run when triggered by an event, like a mouse click or a key press",p:"Code that waits for something to happen (onEvent).",e:"onEvent(\"btn\", \"click\", ...)",rq:[]},
+{u:"Unit 3",t:"Documentation",d:"A written description of how a command or piece of code works or was developed.",p:"Writing that explains the code.",e:"",rq:[]},
+{u:"Unit 3",t:"Comment",d:"Form of program documentation written into the program to be read by people and which do not affect how a program runs.",p:"A note in the code for humans. The computer ignores it.",e:"// this checks the password",rq:[]},
+{u:"Unit 3",t:"Pair Programming",d:"A collaborative programming style in which two programmers switch between the roles of writing code and tracking or planning high level progress",p:"Two people, one computer: a driver (types) and a navigator (plans and checks).",e:"",rq:[]},
+{u:"Unit 3",t:"Debugging",d:"Finding and fixing problems in an algorithm or program.",p:"Finding and fixing bugs.",e:"Review #62: moving count ← 0",rq:[62]},
+{u:"Unit 3",t:"Development Process",d:"The steps or phases used to create a piece of software. Typical phases include investigating, designing, prototyping, and testing",p:"The steps to build an app: investigate, design, prototype, test.",e:"",rq:[]},
+{u:"Unit 3",t:"Event",d:"Associated with an action and supplies input data to a program. Can be generated when a key is pressed, a mouse is clicked, a program is started, or by any other defined action that affects the flow of execution.",p:"Something that happens (a click, a key press) that the program reacts to.",e:"",rq:[]},
+{u:"Unit 3",t:"Incremental Development Process",d:"A design approach that breaks the problem into smaller pieces and makes sure each piece works before adding it to the whole.",p:"Build a little, test it, then add the next piece.",e:"",rq:[]},
+{u:"Unit 3",t:"Iterative Development Process",d:"A design approach requires refinement and revision based on feedback, testing, or reflection throughout the process. This may require revisiting earlier phases of the process.",p:"Keep improving based on feedback, even going back to earlier steps.",e:"",rq:[]},
+{u:"Unit 3",t:"Plagiarism",d:"The use of material created by someone else without permission and presented as one's own",p:"Using someone else's work without permission AND saying it's yours.",e:"",rq:[]},
+{u:"Unit 3",t:"Program Requirements",d:"Descriptions how a program functions and may include a description of user interactions that a program must provide.",p:"What the program has to do.",e:"\"The app must let the user pick a color.\"",rq:[]},
+{u:"Unit 3",t:"Program Specification",d:"A description of all the requirements for the program.",p:"The full list of requirements.",e:"",rq:[]},
+{u:"Unit 3",t:"Syntax Error",d:"A mistake in the program where the rules of the programming language are not followed.",p:"Code typed wrong (a missing bracket or misspelling), so it won't run.",e:"consle.log(\"hi\")",rq:[]},
+{u:"Unit 3",t:"Software",d:"A program or a collection of programs",p:"Programs.",e:"",rq:[]},
+// ===== Unit 4 =====
+{u:"Unit 4",t:"Expression",d:"A combination of operators and values that evaluates to a single value. (Also: a programming statement that can consist of a value, a variable, an operator, or a procedure call that returns a value.)",p:"Something that gets calculated into one value.",e:"c + d / 2",rq:[70,68]},
+{u:"Unit 4",t:"Assignment Operator",d:"Allows a program to change the value represented by a variable",p:"← in AP, = in App Lab. Works out the right side, then stores it on the left.",e:"b ← x + b",rq:[70,54]},
+{u:"Unit 4",t:"Variable",d:"A named reference to a value that can be used repeatedly throughout a program.",p:"A named box that holds a value.",e:"score ← 10",rq:[70]},
+{u:"Unit 4",t:"Boolean Value",d:"A data type that is either true or false.",p:"Only true or false.",e:"isMember ← true",rq:[49]},
+{u:"Unit 4",t:"Comparison Operators",d:"<, >, <=, >=, ==, != indicate a Boolean expression",p:"Compare two values and give true/false.",e:"x > 5",rq:[49,66]},
+{u:"Unit 4",t:"Function",d:"A named group of programming instructions. Also referred to as a \"procedure\".",p:"A reusable named chunk of code.",e:"function add(a, b) { return a + b; }",rq:[67]},
+{u:"Unit 4",t:"Function Call",d:"A command that executes the code within a function",p:"Using (running) a function.",e:"MoveAndTurn(2, 1)",rq:[25,67]},
+{u:"Unit 4",t:"Arithmetic Operator",d:"Part of most programming languages and include addition, subtraction, multiplication, division, and modulus operators.",p:"+ - * / MOD",e:"17 MOD 5 = 2",rq:[51,70]},
+{u:"Unit 4",t:"Boolean Expression",d:"Evaluates to either true or false",p:"Anything that gives true or false.",e:"(numberOfAbsences ≤ 5) AND (gpa > 3.5)",rq:[49]},
+{u:"Unit 4",t:"Concatenation",d:"Joins together two or more strings end-to-end to make a new string.",p:"Gluing strings together. In App Lab, \"5\" + 3 = \"53\".",e:"\"Hi \" + name",rq:[]},
+{u:"Unit 4",t:"Conditional Statement",d:"Affect the sequential flow of control by executing different statements based on the value of a Boolean expression.",p:"IF / ELSE: run different code depending on true/false.",e:"",rq:[48,51,66]},
+{u:"Unit 4",t:"Evaluate",d:"Expressions are evaluated to produce a single value.",p:"Work out the value.",e:"3 + 4 * 2 evaluates to 11",rq:[70]},
+{u:"Unit 4",t:"Logical Operator",d:"NOT, AND, and OR, which evaluate to a Boolean value.",p:"AND = both true, OR = at least one, NOT = flip it.",e:"",rq:[49,67]},
+{u:"Unit 4",t:"Procedure",d:"A named group of programming instructions that may have parameters and return values.",p:"Same as a function. Can take inputs (parameters) and RETURN a value.",e:"PROCEDURE getRange(min, max, promptString)",rq:[25,28,62,67]},
+{u:"Unit 4",t:"Relational Operator",d:"Used to test the relationship between two variables, expressions, or values. A comparison using a relational operator evaluates to a Boolean value. For example: =, ≠, >, <, ≥, and ≤",p:"AP's name for comparison operators.",e:"num ≤ 5",rq:[49,66]},
+{u:"Unit 4",t:"Selection",d:"Determines which parts of an algorithm are executed based on a condition being true or false",p:"Choosing which code runs, using IF.",e:"",rq:[48,66]},
+{u:"Unit 4",t:"String",d:"An ordered sequence of characters.",p:"Text. In AP, characters are indexed starting at 1.",e:"\"ghi\": character 2 is \"h\"",rq:[50]},
+// ===== Unit 6 =====
+{u:"Unit 6",t:"List",d:"An ordered collection of elements",p:"Many values in order under one name. AP lists start at index 1.",e:"[\"abc\", \"def\", \"ghi\"]",rq:[50,53,63]},
+{u:"Unit 6",t:"Element",d:"An individual value in a list that is assigned a unique index",p:"One item in a list.",e:"\"ghi\" is an element",rq:[50]},
+{u:"Unit 6",t:"Index",d:"A common method for referencing the elements in a list or string using numbers",p:"The position number. AP starts at 1, App Lab at 0.",e:"wordList[3]",rq:[50]},
+{u:"Unit 6",t:"Iteration",d:"A repetitive portion of an algorithm which repeats a specified number of times or until a given condition is met.",p:"Looping.",e:"REPEAT n TIMES, REPEAT UNTIL",rq:[52,56,60]},
+{u:"Unit 6",t:"Infinite Loop",d:"Occurs when the ending condition will never evaluate to true.",p:"A loop that never stops.",e:"REPEAT UNTIL (x > 10) where x never changes",rq:[]},
+{u:"Unit 6",t:"Traversal",d:"The process of accessing each item in a list one at a time",p:"Going through a list item by item.",e:"FOR EACH item IN myList",rq:[62]},
+{u:"Unit 6",t:"Append",d:"Add elements to the end of a list",p:"Add to the END of a list.",e:"APPEND(list, 9) / appendItem(list, 9)",rq:[]},
+{u:"Unit 6",t:"Data Abstraction",d:"Manage complexity in programs by giving a collection of data a name without referencing the specific details of the representation.",p:"Using one list name instead of lots of separate variables.",e:"scores instead of score1, score2, score3...",rq:[]},
+{u:"Unit 6",t:"Loops (Iteration Statements)",d:"Change the sequential flow of control by repeating a set of statements zero or more times, until a stopping condition is met",p:"Code that repeats until it's told to stop.",e:"",rq:[52,56,60]},
+{u:"Unit 6",t:"Logic Error",d:"A mistake in the algorithm or program that causes it to behave incorrectly or unexpectedly.",p:"The code runs but gives the WRONG answer.",e:"count ← 0 inside the loop (review #62)",rq:[62,56]},
+{u:"Unit 6",t:"Simulation",d:"Abstractions of more complex objects or phenomena for a specific purpose.",p:"A simplified computer model of something real. Cheap and safe, but it leaves out details.",e:"Bank line simulation",rq:[2,8,44,58]},
+{u:"Unit 6",t:"Substring",d:"Part of an existing string",p:"A piece of a string.",e:"\"ell\" is a substring of \"hello\"",rq:[]},
+// ===== Unit 10 =====
+{u:"Unit 10",t:"Problem",d:"A general description of a task that can (or cannot) be solved with an algorithm",p:"A task you might solve with an algorithm.",e:"",rq:[45,65]},
+{u:"Unit 10",t:"Algorithm",d:"A finite set of instructions that accomplish a task.",p:"Step-by-step instructions.",e:"",rq:[30,46,64,65]},
+{u:"Unit 10",t:"Efficiency",d:"A measure of how many steps are needed to complete an algorithm",p:"How many steps it takes as the input grows.",e:"",rq:[9,29,61]},
+{u:"Unit 10",t:"Linear Search",d:"A search algorithm which checks each element of a list, in order, until the desired value is found or all elements in the list have been checked.",p:"Check items one by one. Works on any list.",e:"",rq:[55]},
+{u:"Unit 10",t:"Binary Search",d:"A search algorithm that starts at the middle of a sorted set of numbers and removes half of the data; this process repeats until the desired value is found or all elements have been eliminated.",p:"Check the middle and cut in half. The list must be SORTED.",e:"10,000 items takes about 14 checks",rq:[47,55,63]},
+{u:"Unit 10",t:"Reasonable Time",d:"Algorithms with a polynomial efficiency or lower (constant, linear, square, cube, etc.) are said to run in a reasonable amount of time.",p:"n, n², n³ = reasonable.",e:"",rq:[61]},
+{u:"Unit 10",t:"Unreasonable Time",d:"Algorithms with exponential or factorial efficiencies are examples of algorithms that run in an unreasonable amount of time.",p:"2ⁿ, n! = unreasonable.",e:"Checking every possible route",rq:[3,32,61]},
+{u:"Unit 10",t:"Heuristic",d:"Provides a \"good enough\" solution to a problem when an actual solution is impractical or impossible",p:"A shortcut to a good-enough answer when the exact one is too slow.",e:"Approximate shortest route",rq:[3,32,69]},
+{u:"Unit 10",t:"Undecidable Problem",d:"A problem for which no algorithm can be constructed that is always capable of providing a correct yes-or-no answer",p:"No algorithm can EVER answer it correctly for ALL inputs. It's not just slow.",e:"The halting problem",rq:[45,57,59,65]},
+{u:"Unit 10",t:"Sequential Computing",d:"A model in which programs run in order, one command at a time.",p:"One step at a time.",e:"Algorithm A in review #30",rq:[30]},
+{u:"Unit 10",t:"Parallel Computing",d:"A model in which programs are broken into small pieces, some of which are run simultaneously",p:"Pieces run at the same time.",e:"Algorithm B in review #30",rq:[30]},
+{u:"Unit 10",t:"Distributed Computing",d:"A model in which programs are run by multiple devices",p:"The work is spread across several computers.",e:"",rq:[]},
+{u:"Unit 10",t:"Speedup",d:"The time used to complete a task sequentially divided by the time to complete a task in parallel",p:"Sequential time ÷ parallel time.",e:"100 s / 50 s = speedup of 2",rq:[]},
+{u:"Unit 10",t:"Decision Problem",d:"A problem with a yes/no answer (e.g., is there a path from A to B?)",p:"A yes/no question.",e:"Is this number prime?",rq:[57,59]},
+{u:"Unit 10",t:"Optimization Problem",d:"A problem with the goal of finding the \"best\" solution among many (e.g., what is the shortest path from A to B?)",p:"Find the BEST answer (shortest, cheapest).",e:"Shortest driving route (review #69)",rq:[3,69]},
+{u:"Unit 10",t:"Sequencing",d:"The application of each step of an algorithm in the order in which the code statements are given",p:"Steps in order.",e:"",rq:[70]},
+{u:"Unit 10",t:"Selection (algorithms)",d:"Deciding which steps to do next.",p:"IF decisions.",e:"",rq:[66]},
+{u:"Unit 10",t:"Iteration (algorithms)",d:"Doing some steps over and over",p:"Loops.",e:"",rq:[30,52]},
+// ===== Extra: on the Semester Review but not on a unit list =====
+{u:"Extra (on review)",t:"Hexadecimal",d:"Base-16 number system using digits 0-9 and A-F (A = 10 ... F = 15).",p:"First digit x 16 + second digit.",e:"Hex 56 = 86 = V",rq:[19]},
+{u:"Extra (on review)",t:"ASCII",d:"A character encoding that gives each character a number.",p:"A = 65 ... Z = 90.",e:"74 = J",rq:[18,19]},
+{u:"Extra (on review)",t:"Pixel / RGB",d:"A pixel is one dot of an image. RGB = its red, green, blue values (0-255).",p:"Each dot of color = 3 numbers.",e:"Negative = 255 - each value",rq:[22]},
+{u:"Extra (on review)",t:"Data vs Metadata",d:"Data is the content itself. Metadata is data about the data.",p:"Letter = data. Envelope (to, from, date) = metadata.",e:"Post text = data. Time posted = metadata.",rq:[4,35]},
+{u:"Extra (on review)",t:"Moore's Law",d:"The observation that computing power roughly doubles about every two years.",p:"Used to set goals and plan, not to predict exact dates.",e:"",rq:[23]},
+{u:"Extra (on review)",t:"Cookie",d:"A small file a website stores in your browser to remember information about you.",p:"Can track you over time, which is the biggest privacy risk.",e:"Shopping cart, ad tracking",rq:[24,39]},
+{u:"Extra (on review)",t:"Phishing",d:"A trick (fake e-mail, text, or site) to get someone to give personal info or click a malicious link.",p:"Fake message asking you to click or give info.",e:"\"Click here to verify your account\"",rq:[43]},
+{u:"Extra (on review)",t:"Encryption / Public Key Encryption",d:"Encoding data so only someone with the key can read it. Public key: anyone encrypts with the public key, and only the private key decrypts.",p:"Scrambling data so only the right person can read it.",e:"Online checkout using HTTPS",rq:[36,37,39]},
+{u:"Extra (on review)",t:"Digital Certificate",d:"An electronic document from a certificate authority that verifies who owns a public key.",p:"Proves a website is who it says it is.",e:"",rq:[37]},
+{u:"Extra (on review)",t:"Software Piracy",d:"Copying or using software without a proper license.",p:"One single-user license on many computers.",e:"",rq:[42]},
+{u:"Extra (on review)",t:"Credibility",d:"How trustworthy and reliable a source is.",p:"Edited, fact-checked sources beat random social media posts.",e:"",rq:[21]},
+{u:"Extra (on review)",t:"Private / Anonymous Browsing",d:"A browser mode that doesn't save history or keep cookies after the window closes.",p:"Only hides things on YOUR computer. The network can still see you.",e:"",rq:[24]},
+{u:"Extra (on review)",t:"RANDOM(a, b)",d:"AP procedure that returns a random integer from a to b, inclusive.",p:"Any whole number from a to b, including both.",e:"RANDOM(1, 4) gives 1, 2, 3, or 4",rq:[48,60,68]},
+{u:"Extra (on review)",t:"MOD",d:"Gives the remainder after division.",p:"17 MOD 5 = 2. n MOD 2 = 1 means odd.",e:"",rq:[51]},
+{u:"Extra (on review)",t:"Parameter / Argument / RETURN",d:"Parameters are a procedure's input variables. Arguments are the values passed in. RETURN sends a value back and ends the procedure.",p:"Inputs go in, RETURN sends the answer back out.",e:"getRange(min, max, promptString) must RETURN x",rq:[25,28,67]}
 ];
+const UNITS = ["Unit 1","Unit 2","Unit 3","Unit 4","Unit 6","Unit 10","Extra (on review)"];
 
 const TOPICS = ["Data & Binary","Data Analysis","Internet","Impact & Security","Simulations","Algorithms","Programming"];
 const LS = "csp_sem1_final_v1";
 const store = (()=>{ try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return localStorage; }catch(e){ const m={}; return {getItem:k=>m[k]||null,setItem:(k,v)=>{m[k]=v},removeItem:k=>{delete m[k]}}; } })();
 let S = JSON.parse(store.getItem(LS) || "{}");
-S.q = S.q || {}; S.missed = S.missed || {}; S.tests = S.tests || []; S.learned = S.learned || {}; S.tries = S.tries || {}; S.vknow = S.vknow || {}; S.focus = S.focus || "hl";
+S.q = S.q || {}; S.missed = S.missed || {}; S.tests = S.tests || []; S.learned = S.learned || {}; S.tries = S.tries || {}; S.vknow = S.vknow || {}; S.plan = S.plan || {}; S.focus = S.focus || "hl";
 function save(){ store.setItem(LS, JSON.stringify(S)); }
 const L = i => "ABCD"[i];
 const ALL = {}; REVIEW.forEach(q=>ALL[q.id]=q); TWINS.forEach(q=>ALL[q.id]=q);
@@ -622,10 +665,11 @@ let view = "home"; let timerHandle = null;
 (function(){ const t=new Date(2026,11,10,8,0,0); const d=Math.ceil((t-new Date())/864e5); document.getElementById("countdown").textContent = d>0 ? `Final: Thursday Dec 10 (in ${d} day${d===1?"":"s"}) - bring a charged Chromebook` : "Final: Thursday Dec 10 - good luck!"; })();
 
 document.getElementById("nav").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; go(b.dataset.v); });
-function go(v, arg){ if(timerHandle && v!=="test-run"){ clearInterval(timerHandle); timerHandle=null; } view=v; document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===v || (v==="test-run"&&b.dataset.v==="test"))); window.scrollTo(0,0); ({home,learn,vocab,review:()=>practice("review",arg),twins:()=>practice("twins",arg),test:testSetup,"test-run":testRun,missed,sheet})[v](arg); }
+function go(v, arg){ if(timerHandle && v!=="test-run"){ clearInterval(timerHandle); timerHandle=null; } view=v; document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===v || (v==="test-run"&&b.dataset.v==="test"))); window.scrollTo(0,0); ({home,learn,vocab,review:()=>practice("review",arg),twins:()=>practice("twins",arg),test:testSetup,"test-run":testRun,missed,sheet})[v](arg); bindPlan(); }
 
 function topicStats(pool){ return TOPICS.map(t=>{ const qs=pool.filter(q=>q.topic===t); const tried=qs.filter(q=>S.q[q.id]); const right=tried.filter(q=>S.q[q.id].last===1); return {t, n:qs.length, tried:tried.length, right:right.length}; }); }
 
+function bindPlan(){ document.querySelectorAll("[data-p]").forEach(c=>{ c.checked=!!S.plan[c.dataset.p]; c.onchange=()=>{ if(c.checked) S.plan[c.dataset.p]=1; else delete S.plan[c.dataset.p]; save(); }; }); }
 function home(){
   const rv = REVIEW.filter(q=>S.q[q.id]); const rvRight = rv.filter(q=>S.q[q.id].last===1).length;
   const tw = TWINS.filter(q=>S.q[q.id]); const twRight = tw.filter(q=>S.q[q.id].last===1).length;
@@ -633,12 +677,10 @@ function home(){
   const ts = topicStats(REVIEW.concat(TWINS));
   app.innerHTML = `
   <div class="card"><h2>Your study plan</h2>
-  ${PUB?`<p class="mut">The final is Thursday Dec 10. Do the real Semester 1 AP Review in AP Classroom first (due Wed 11:45 PM, screenshot your name + score for Canvas). This site teaches each topic (<b>Learn</b>) and then gives you 70 twin questions, one per review question: same skill, new numbers.</p><ol><li><b>Tue (today):</b> <b>Learn</b> lesson 0 (reading long questions), then lessons 7 and 8 (Programming, your weakest), then lesson 3 (Internet). After each lesson, do its twins with Focus mode on.</li><li><b>Wed:</b> <b>Learn</b> lessons 1, 2, 4, 5, 6. Then do the real AP Classroom review using the Q-T-F-P-E-R routine (due 11:45 PM, screenshot for Canvas).</li><li><b>Thu morning:</b> one 18-question <b>Test Sim</b>, then <b>My Mistakes</b> Quick Review + <b>Cheat Sheet</b>.</li></ol>`:`<p class="mut">The final is Thursday Dec 10. Your Semester 1 AP Review (AP Classroom, 70 questions) is due Wednesday 11:45 PM. Submit a screenshot of your name + score on Canvas.</p>
-  <ol>
-    <li><b>Tue (today):</b> <b>Learn</b> lesson 0 (reading long questions), then lessons 7 and 8 (Programming, your weakest), then lesson 3 (Internet). After each lesson, do its twins with Focus mode on.</li>
-    <li><b>Wed:</b> <b>Learn</b> lessons 1, 2, 4, 5, 6. Then do the real AP Classroom review using the Q-T-F-P-E-R routine (due 11:45 PM, screenshot for Canvas). Then go through <b>Final Review</b> here for explanations of anything you missed.</li>
-    <li><b>Thu morning:</b> one 18-question <b>Test Sim</b> (twins), then <b>My Mistakes</b> Quick Review + <b>Cheat Sheet</b>.</li>
-  </ol>`}
+  ${PUB?`<p class="mut">Final: <b>Thursday Dec 10</b>. Semester 1 AP Review (AP Classroom, 70 pts) due <b>Wednesday 11:45 PM</b>. Check things off as you go. Your progress saves in this browser.</p><div class="plan"><label class="pitem"><input type="checkbox" data-p="t1"><div><div class="pwhen">Tonight (Tue), after math</div><div><b>Optional, 25 min, only after your math studying.</b> Learn lesson 0 (reading long questions, 10 min), then Vocab Flashcards for Unit 4 and Unit 6 (15 min).</div></div></label><label class="pitem"><input type="checkbox" data-p="w1"><div><div class="pwhen">Wed, block 1 (about 60 min)</div><div>Learn lessons <b>8 then 7</b> (programming: your weakest). Do every Try it. Don't move on until each lesson says "You've got it."</div></div></label><label class="pitem"><input type="checkbox" data-p="w2"><div><div class="pwhen">Wed, block 2 (about 30 min)</div><div>Learn lessons <b>3</b> (Internet) and <b>1</b> (Data &amp; Binary).</div></div></label><label class="pitem"><input type="checkbox" data-p="w3"><div><div class="pwhen">Wed, block 3 (about 40 min)</div><div>Learn lessons <b>2, 4, 5, 6</b> (they're shorter).</div></div></label><label class="pitem"><input type="checkbox" data-p="w4"><div><div class="pwhen">Wed, block 4 (about 90 min)</div><div>Do the real <b>Semester 1 AP Review in AP Classroom</b> (70 questions). Use Q-T-F-P-E-R on every long one. Screenshot your name + score and submit it on Canvas <b>by 11:45 PM</b> (70 points).</div></div></label><label class="pitem"><input type="checkbox" data-p="w5"><div><div class="pwhen">Wed, block 5 (about 30 min)</div><div>For every question you missed: read its explanation (Final Review tab in the offline file), then do its twin. Then a <b>Vocab Quiz</b> on "Only terms on the review" until you hit 90%.</div></div></label><label class="pitem"><input type="checkbox" data-p="h1"><div><div class="pwhen">Thu morning (20-30 min)</div><div>One <b>18-question Test Sim</b> (twins, Focus off, 1.4 min pace), then <b>My Mistakes</b> Quick Review, then skim the <b>Cheat Sheet</b>. Charge your Chromebook.</div></div></label></div>
+  <h3>During the test</h3><ul><li>Run <b>Q-T-F-P-E-R</b> on every long question: read the question sentence first, circle NOT/LEAST/CANNOT, and predict before you look at the choices.</li><li>About <b>1.5 min per question</b>. LockDown means no going back, so do each one carefully once.</li><li>Code question? Make a <b>trace table</b> on scratch paper.</li><li>Never leave one blank. Eliminate, then pick.</li></ul>`:`<p class="mut">Final: <b>Thursday Dec 10</b>. Semester 1 AP Review (AP Classroom, 70 pts) due <b>Wednesday 11:45 PM</b>. Check things off as you go. Your progress saves in this browser.</p>
+  <div class="plan"><label class="pitem"><input type="checkbox" data-p="t1"><div><div class="pwhen">Tonight (Tue), after math</div><div><b>Optional, 25 min, only after your math studying.</b> Learn lesson 0 (reading long questions, 10 min), then Vocab Flashcards for Unit 4 and Unit 6 (15 min).</div></div></label><label class="pitem"><input type="checkbox" data-p="w1"><div><div class="pwhen">Wed, block 1 (about 60 min)</div><div>Learn lessons <b>8 then 7</b> (programming: your weakest). Do every Try it. Don't move on until each lesson says "You've got it."</div></div></label><label class="pitem"><input type="checkbox" data-p="w2"><div><div class="pwhen">Wed, block 2 (about 30 min)</div><div>Learn lessons <b>3</b> (Internet) and <b>1</b> (Data &amp; Binary).</div></div></label><label class="pitem"><input type="checkbox" data-p="w3"><div><div class="pwhen">Wed, block 3 (about 40 min)</div><div>Learn lessons <b>2, 4, 5, 6</b> (they're shorter).</div></div></label><label class="pitem"><input type="checkbox" data-p="w4"><div><div class="pwhen">Wed, block 4 (about 90 min)</div><div>Do the real <b>Semester 1 AP Review in AP Classroom</b> (70 questions). Use Q-T-F-P-E-R on every long one. Screenshot your name + score and submit it on Canvas <b>by 11:45 PM</b> (70 points).</div></div></label><label class="pitem"><input type="checkbox" data-p="w5"><div><div class="pwhen">Wed, block 5 (about 30 min)</div><div>For every question you missed: read its explanation (Final Review tab in the offline file), then do its twin. Then a <b>Vocab Quiz</b> on "Only terms on the review" until you hit 90%.</div></div></label><label class="pitem"><input type="checkbox" data-p="h1"><div><div class="pwhen">Thu morning (20-30 min)</div><div>One <b>18-question Test Sim</b> (twins, Focus off, 1.4 min pace), then <b>My Mistakes</b> Quick Review, then skim the <b>Cheat Sheet</b>. Charge your Chromebook.</div></div></label></div>
+  <h3>During the test</h3><ul><li>Run <b>Q-T-F-P-E-R</b> on every long question: read the question sentence first, circle NOT/LEAST/CANNOT, and predict before you look at the choices.</li><li>About <b>1.5 min per question</b>. LockDown means no going back, so do each one carefully once.</li><li>Code question? Make a <b>trace table</b> on scratch paper.</li><li>Never leave one blank. Eliminate, then pick.</li></ul>`}
   <p class="small mut">Your unit test scores were lowest in Unit 6 (lists/loops), Unit 4 (variables/conditionals/functions), and Unit 2 (Internet), so the <b>Programming</b> and <b>Internet</b> topics are the ones to drill hardest.</p>
   </div>
   <div class="grid">
@@ -721,51 +763,59 @@ function resetLesson(id){ Object.keys(S.tries).filter(k=>k.startsWith(id+'-')).f
 
 // ---------- vocab ----------
 let VQ=null;
-function vocab(mode){
-  mode = mode || (VQ && VQ.mode) || "list";
-  const grp = (VQ && VQ.grp) || "All"; const onlyRev = VQ ? VQ.onlyRev : false;
-  VQ = {mode, grp, onlyRev, i:0, flip:false, score:0, n:0, list:null};
-  renderVocab();
-}
-function vPool(){ return VOCAB.filter(v=>(VQ.grp==="All"||v.g===VQ.grp) && (!VQ.onlyRev || v.rq.length)); }
+function vocab(){ VQ = {mode:(VQ&&VQ.mode)||"list", grp:(VQ&&VQ.grp)||"All", onlyRev:VQ?VQ.onlyRev:false, defMode:(VQ&&VQ.defMode)||"teacher", i:0, flip:false, score:0, n:0, list:null}; renderVocab(); }
+function vPool(){ return VOCAB.filter(v=>(VQ.grp==="All"||v.u===VQ.grp) && (!VQ.onlyRev || v.rq.length)); }
+function vReset(){ VQ.list=null; VQ.i=0; VQ.score=0; VQ.n=0; VQ.flip=false; }
 function renderVocab(){
   const pool = vPool(); const known = pool.filter(v=>S.vknow[v.t]).length;
-  let h = `<div class="card lessonwrap"><h2>Vocab you need for the final</h2>
-  <p>These are the terms the Semester 1 Review uses or expects you to know. Terms marked <span class="chip" style="cursor:default">on review</span> show up in a review question. You don't need to memorize the exact wording, just know what each one <b>means</b> and be able to <b>spot it in a scenario</b>.</p>
-  <div class="row"><label>Topic <select id="vG">${["All"].concat(TOPICS).map(t=>`<option ${t===VQ.grp?"selected":""}>${t}</option>`).join("")}</select></label>
+  const counts = UNITS.map(u=>`${u}: ${VOCAB.filter(v=>v.u===u).length}`).join(" | ");
+  let h = `<div class="card lessonwrap"><h2>Vocab (${VOCAB.length} terms)</h2>
+  <p>These come straight from <b>your teacher's vocab list for each unit</b> on Canvas (Units 1, 2, 3, 4, 6, 10). The "Extra" group has terms the Semester Review uses that aren't on a unit list. Each term shows the teacher's definition, then <b>in plain words</b>, then an example. Terms with <span class="chip" style="cursor:default">on review</span> show up in a review question.</p>
+  <p class="small mut">${counts}</p>
+  <div class="row"><label>Unit <select id="vG">${["All"].concat(UNITS).map(t=>`<option ${t===VQ.grp?"selected":""}>${t}</option>`).join("")}</select></label>
   <label><input type="checkbox" id="vR" ${VQ.onlyRev?"checked":""}> Only terms on the review</label>
   <span class="small mut">${known}/${pool.length} marked "I know it"</span></div>
-  <div class="row" style="margin-top:10px">${[["list","List"],["cards","Flashcards"],["quiz","Quiz me"]].map(([m,n])=>`<button class="btn ${VQ.mode===m?"":"ghost"}" onclick="VQ.mode='${m}';VQ.i=0;VQ.score=0;VQ.n=0;VQ.list=null;renderVocab()">${n}</button>`).join("")}</div></div>`;
+  <div class="row" style="margin-top:10px">${[["list","List"],["cards","Flashcards"],["quiz","Quiz me"]].map(([m,n])=>`<button class="btn ${VQ.mode===m?"":"ghost"}" onclick="VQ.mode='${m}';vReset();renderVocab()">${n}</button>`).join("")}
+  ${VQ.mode==="quiz"?`<label class="small">Quiz shows <select id="vD"><option value="teacher" ${VQ.defMode==="teacher"?"selected":""}>teacher's definition</option><option value="plain" ${VQ.defMode==="plain"?"selected":""}>plain-words version</option></select></label>`:""}</div></div>`;
   if (VQ.mode==="list"){
-    h += TOPICS.filter(t=>pool.some(v=>v.g===t)).map(t=>`<div class="card lessonwrap"><h3 style="margin-top:0">${t}</h3>${pool.filter(v=>v.g===t).map(v=>`<div class="vrow"><div style="flex:1"><b>${v.t}</b> ${v.rq.length?`<span class="chip" style="cursor:default">on review</span>`:""}<div>${v.d}</div>${v.e?`<div class="small mut">Example: ${v.e}</div>`:""}${v.rq.length?`<div class="small">Review: ${v.rq.map(rqChip).join(" ")}</div>`:""}</div><label class="small" style="white-space:nowrap"><input type="checkbox" data-t="${esc(v.t)}" ${S.vknow[v.t]?"checked":""}> I know it</label></div>`).join("")}</div>`).join("");
+    h += UNITS.filter(u=>pool.some(v=>v.u===u)).map(u=>`<div class="card lessonwrap"><h3 style="margin-top:0">${u}</h3>${pool.filter(v=>v.u===u).map(v=>`<div class="vrow"><div style="flex:1"><b style="font-size:17px">${v.t}</b> ${v.rq.length?`<span class="chip" style="cursor:default">on review</span>`:""}
+      <div class="small mut" style="margin-top:2px">Teacher: ${esc(v.d)}</div>
+      <div style="margin-top:2px"><b>In plain words:</b> ${esc(v.p)}</div>
+      ${v.e?`<div class="small">Example: ${esc(v.e)}</div>`:""}${v.rq.length?`<div class="small">Review: ${v.rq.map(rqChip).join(" ")}</div>`:""}</div>
+      <label class="small" style="white-space:nowrap"><input type="checkbox" data-t="${esc(v.t)}" ${S.vknow[v.t]?"checked":""}> I know it</label></div>`).join("")}</div>`).join("");
   } else if (VQ.mode==="cards"){
-    if (!VQ.list) VQ.list = shuffle(pool.filter(v=>!S.vknow[v.t]).length ? pool.filter(v=>!S.vknow[v.t]) : pool);
+    if (!VQ.list){ const notK = pool.filter(v=>!S.vknow[v.t]); VQ.list = shuffle(notK.length?notK:pool); }
     const v = VQ.list[VQ.i];
-    h += v ? `<div class="card lessonwrap"><p class="small mut">Card ${VQ.i+1} of ${VQ.list.length} (cards you already marked "I know it" are skipped)</p>
-      <div class="flash" onclick="VQ.flip=!VQ.flip;renderVocab()">${VQ.flip?`<div><div class="small mut">${v.t}</div><div style="font-size:20px;margin:8px 0">${v.d}</div>${v.e?`<div class="small mut">Example: ${v.e}</div>`:""}</div>`:`<div style="font-size:26px;font-weight:700">${v.t}</div><div class="small mut" style="margin-top:8px">Say what it means, then click to flip</div>`}</div>
-      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" onclick="VQ.i=Math.max(0,VQ.i-1);VQ.flip=false;renderVocab()">Back</button><button class="btn sec" onclick="VQ.i++;VQ.flip=false;renderVocab()">Still learning</button><button class="btn" onclick="S.vknow['${v.t.replace(/'/g,"\\'")}']=1;save();VQ.i++;VQ.flip=false;renderVocab()">I know it</button></div></div>`
-      : `<div class="card lessonwrap"><h3>Done with this set!</h3><button class="btn" onclick="VQ.list=null;VQ.i=0;renderVocab()">Go again</button></div>`;
+    h += v ? `<div class="card lessonwrap"><p class="small mut">Card ${VQ.i+1} of ${VQ.list.length} - ${v.u} (cards marked "I know it" are skipped)</p>
+      <div class="flash" onclick="VQ.flip=!VQ.flip;renderVocab()">${VQ.flip?`<div style="max-width:700px"><div class="small mut">${v.t}</div><div style="font-size:19px;margin:8px 0"><b>${esc(v.p)}</b></div><div class="small mut">Teacher: ${esc(v.d)}</div>${v.e?`<div class="small" style="margin-top:6px">Example: ${esc(v.e)}</div>`:""}</div>`:`<div><div style="font-size:26px;font-weight:700">${v.t}</div><div class="small mut" style="margin-top:8px">Say what it means out loud, then click to flip</div></div>`}</div>
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" onclick="VQ.i=Math.max(0,VQ.i-1);VQ.flip=false;renderVocab()">Back</button><button class="btn sec" onclick="VQ.i++;VQ.flip=false;renderVocab()">Still learning</button><button class="btn" id="vKnow">I know it</button></div></div>`
+      : `<div class="card lessonwrap"><h3>Done with this set!</h3><button class="btn" onclick="vReset();renderVocab()">Go again</button></div>`;
+    app.innerHTML = h; bindVocabCtl();
+    const kb=document.getElementById('vKnow'); if(kb) kb.onclick=()=>{ S.vknow[v.t]=1; save(); VQ.i++; VQ.flip=false; renderVocab(); };
+    return;
   } else {
     if (!VQ.list) VQ.list = shuffle(pool);
     const v = VQ.list[VQ.i];
-    if (!v) h += `<div class="card lessonwrap"><h3>Score: ${VQ.score}/${VQ.n}</h3><button class="btn" onclick="VQ.list=null;VQ.i=0;VQ.score=0;VQ.n=0;renderVocab()">Quiz again</button></div>`;
+    if (!v) h += `<div class="card lessonwrap"><h3>Score: ${VQ.score}/${VQ.n}</h3><p class="small mut">Any you missed got un-marked as "I know it", so Flashcards will show them again.</p><button class="btn" onclick="vReset();renderVocab()">Quiz again</button></div>`;
     else {
-      const same = VOCAB.filter(x=>x.t!==v.t && x.g===v.g); const other = VOCAB.filter(x=>x.t!==v.t && x.g!==v.g);
+      const same = VOCAB.filter(x=>x.t!==v.t && x.u===v.u); const other = VOCAB.filter(x=>x.t!==v.t && x.u!==v.u);
       const dis = shuffle(same).slice(0,3).concat(shuffle(other)).slice(0,3); const opts = shuffle([v].concat(dis));
-      h += `<div class="card lessonwrap"><p class="small mut">Question ${VQ.i+1} of ${VQ.list.length} - Score ${VQ.score}/${VQ.n}</p><p style="font-size:18px"><b>Which term matches?</b><br>${v.d}${v.e?`<br><span class="small mut">Example: ${v.e}</span>`:""}</p>
-      <div id="vopts">${opts.map(o=>`<button class="tchoice" data-t="${esc(o.t)}">${o.t}</button>`).join("")}</div><div id="vfb"></div></div>`;
+      h += `<div class="card lessonwrap"><p class="small mut">Question ${VQ.i+1} of ${VQ.list.length} - Score ${VQ.score}/${VQ.n}</p><p style="font-size:18px"><b>Which term matches?</b><br>${esc(VQ.defMode==="plain"?v.p:v.d)}</p>
+      <div id="vopts">${opts.map((o,i)=>`<button class="tchoice" data-i="${i}">${o.t}</button>`).join("")}</div><div id="vfb"></div></div>`;
       app.innerHTML = h; bindVocabCtl();
       const btns=[...document.querySelectorAll('#vopts .tchoice')];
-      btns.forEach(b=>b.onclick=()=>{ const ok = b.dataset.t===v.t; VQ.n++; if(ok) VQ.score++; else delete S.vknow[v.t]; save(); btns.forEach(x=>{ x.disabled=true; if(x.dataset.t===v.t) x.classList.add('right'); else if(x===b) x.classList.add('wrong'); });
-        document.getElementById('vfb').innerHTML = `<div class="fb ${ok?"ok":"no"}"><b>${ok?"Correct!":"It's "+v.t+"."}</b></div><button class="btn" style="margin-top:8px" onclick="VQ.i++;renderVocab()">Next</button>`; });
+      btns.forEach(b=>b.onclick=()=>{ const o=opts[+b.dataset.i]; const ok = o.t===v.t; VQ.n++; if(ok) VQ.score++; else delete S.vknow[v.t]; save();
+        btns.forEach(x=>{ x.disabled=true; if(opts[+x.dataset.i].t===v.t) x.classList.add('right'); else if(x===b) x.classList.add('wrong'); });
+        document.getElementById('vfb').innerHTML = `<div class="fb ${ok?"ok":"no"}"><b>${ok?"Correct!":"It's "+v.t+"."}</b> ${esc(v.p)}${v.e?` <span class="small mut">Example: ${esc(v.e)}</span>`:""}</div><button class="btn" style="margin-top:8px" onclick="VQ.i++;renderVocab()">Next</button>`; });
       return;
     }
   }
   app.innerHTML = h; bindVocabCtl();
 }
 function bindVocabCtl(){
-  document.getElementById('vG').onchange=e=>{ VQ.grp=e.target.value; VQ.list=null; VQ.i=0; VQ.score=0; VQ.n=0; renderVocab(); };
-  document.getElementById('vR').onchange=e=>{ VQ.onlyRev=e.target.checked; VQ.list=null; VQ.i=0; VQ.score=0; VQ.n=0; renderVocab(); };
+  document.getElementById('vG').onchange=e=>{ VQ.grp=e.target.value; vReset(); renderVocab(); };
+  document.getElementById('vR').onchange=e=>{ VQ.onlyRev=e.target.checked; vReset(); renderVocab(); };
+  const vd=document.getElementById('vD'); if(vd) vd.onchange=e=>{ VQ.defMode=e.target.value; renderVocab(); };
   document.querySelectorAll('.vrow input[type=checkbox]').forEach(c=>c.onchange=()=>{ if(c.checked) S.vknow[c.dataset.t]=1; else delete S.vknow[c.dataset.t]; save(); });
 }
 
